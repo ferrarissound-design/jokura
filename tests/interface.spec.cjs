@@ -1,0 +1,50 @@
+const {test,expect}=require('@playwright/test');
+
+test('title, equipment grid, crafting, loot and special effects',async({page})=>{
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.text().includes('THREE.WebGLProgram'))errors.push(m.text());});
+  await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1')?r.continue():r.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.waitForFunction(()=>typeof tick==='function');
+  await expect(page.locator('#ovBtn')).toBeInViewport();
+  await page.locator('#modeBtn').click();
+  await expect(page.locator('#modeBtn')).toHaveText('クリエイティブ');
+  await page.locator('#helpBtn').click();
+  await expect(page.locator('#helpPanel')).toBeVisible();
+  const result=await page.evaluate(()=>{
+    closeHelp();
+    gs.running=true;gs.paused=true;gameMode='creative';overlay.classList.add('hide');
+    initWorldNoise(1213);
+    P.x=0;P.y=1;P.z=0;
+    openBag();
+    const grids=BAG_TABS.map(t=>{
+      bagTab=t.id;renderBag();
+      return _bagGridEl.children.length===_bagGridEl.querySelectorAll('.itemArt').length;
+    });
+    closeBag();
+    openCraftPanel();
+    const recipes=$craftPanel.querySelectorAll('.itemArt').length===CRAFT_RECIPES.length;
+    const h=generateVillageHouse(8,2,8,0,0,new Set(),'test');
+    const roof=voxels[vKey(8,6,8)],door=voxels[vKey(8,3,6)];
+    const village=roof.ti===4&&!!StructureArt.styleOf(4,roof.meta)&&!door&&h.entrancePosition.z===5&&StructureArt.tag(3,0)===0;
+    ITEM_DEFS.forEach((it,i)=>spawnLoot(it,i-3,2,0));
+    layEgg(0,1,0);spawnMeteorLoot(2,1,0);
+    const loot=items.every(o=>new THREE.Box3().setFromObject(o.mesh).getSize(new THREE.Vector3()).length()>.1);
+    const lance=_makeLonginusSpear();scene.add(lance.root);
+    _railSpawnBeam(0,0,0,new THREE.Vector3(1,0,0));_railUpdateBeams(.01);
+    const wake=_railBeams[0].wake;
+    _weBuildSingularityVisual(0,2,0);
+    camera.position.set(0,2,8);camera.lookAt(0,1,0);renderer.render(scene,camera);
+    _railUpdateBeams(10);
+    return {grids,recipes,village,loot,cleared:!wake.parent&&!_railBeams.length};
+  });
+  expect(result).toEqual({grids:[true,true,true,true,true,true],recipes:true,village:true,loot:true,cleared:true});
+  await page.locator('.craftHeading button').click();
+  await expect(page.locator('#craftPanel')).toBeHidden();
+  await page.evaluate(()=>{gameMode='survival';inv.wood=5;inv.stone=1;inv.torch=0;openCraftPanel();});
+  await page.locator('.citem').filter({hasText:'Torch'}).click();
+  expect(await page.evaluate(()=>[inv.wood,inv.stone,inv.torch])).toEqual([4,0,4]);
+  expect(errors).toEqual([]);
+});

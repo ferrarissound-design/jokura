@@ -160,7 +160,7 @@ function _isVillageGroundSafe(x,z,baseY){const y=_villageSurface(x,z),v=voxels[v
 function _isFlatVillageSite(cx,cz,r){const by=_villageSurface(cx,cz);let checked=0;for(let x=cx-r;x<=cx+r;x+=3)for(let z=cz-r;z<=cz+r;z+=3){checked++;if(checked>220)return false;if(!_isVillageGroundSafe(x,z,by))return false;}return true;}
 function _farFromVillages(x,z){if(Math.hypot(x,z)<VILLAGE_CONFIG.playerSafeRadius)return false;for(const v of villages){if(Math.hypot(v.center.x-x,v.center.z-z)<VILLAGE_CONFIG.minVillageDistance)return false;}return true;}
 function _villagePut(x,y,z,ti,meshes,meta){
-  meta=meta|0;
+  meta=StructureArt.tag(ti,meta|0);
   const key=vKey(x,y,z),existing=voxels[key];
   if(existing){
     if(existing.playerPlaced)delete worldEdits.placed[key];
@@ -180,8 +180,36 @@ function _villageClear(x,y,z){
   removeBlock(x,y,z);
 }
 function _flattenVillageCell(x,z,ti,meshes){const y=_villageSurface(x,z);_villagePut(x,y,z,ti,meshes);for(let yy=y+1;yy<=y+4;yy++)_villageClear(x,yy,z);return y;}
-function generateVillageWell(cx,cz,meshes){const y=_villageSurface(cx,cz);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const edge=Math.abs(dx)===2||Math.abs(dz)===2;_flattenVillageCell(cx+dx,cz+dz,edge?1:2,meshes);if(edge)_villagePut(cx+dx,y+1,cz+dz,1,meshes);} _villagePut(cx,y+1,cz,WATER_BLOCK,meshes);for(const [dx,dz]of[[-2,-2],[2,-2],[-2,2],[2,2]])for(let h=2;h<=3;h++)_villagePut(cx+dx,y+h,cz+dz,3,meshes);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)===2||Math.abs(dz)===2)_villagePut(cx+dx,y+4,cz+dz,17,meshes);return{x:cx,y:y+1,z:cz};}
-function generateVillageHouse(x,y,z,rotation,houseType,meshes,villageId){const w=5+(houseType%2)*2,d=5,id=_vid('house',++_houseSeq),dir=[[0,-1],[1,0],[0,1],[-1,0]][rotation&3],ex=x+dir[0]*(Math.floor(w/2)+1),ez=z+dir[1]*(Math.floor(d/2)+1);for(let dx=-Math.floor(w/2)-1;dx<=Math.floor(w/2)+1;dx++)for(let dz=-Math.floor(d/2)-1;dz<=Math.floor(d/2)+1;dz++)for(let yy=y;yy<=y+4;yy++)_villageClear(x+dx,yy,z+dz);for(let dx=-Math.floor(w/2);dx<=Math.floor(w/2);dx++)for(let dz=-Math.floor(d/2);dz<=Math.floor(d/2);dz++){_villagePut(x+dx,y,z+dz,3,meshes);const wall=Math.abs(dx)===Math.floor(w/2)||Math.abs(dz)===Math.floor(d/2);if(wall){const isDoor=(x+dx===ex-dir[0]&&z+dz===ez-dir[1]);for(let yy=1;yy<=3;yy++){if(isDoor&&yy<=2)continue;_villagePut(x+dx,y+yy,z+dz,(yy===2&&((dx+dz)&1)===0)?GLASS_BLOCK:3,meshes);}}}for(let dx=-Math.floor(w/2)-1;dx<=Math.floor(w/2)+1;dx++)for(let dz=-Math.floor(d/2)-1;dz<=Math.floor(d/2)+1;dz++)_villagePut(x+dx,y+4,z+dz,4,meshes);_flattenVillageCell(ex,ez,11,meshes);return{id,villageId,position:{x,y,z},entrancePosition:{x:ex,y:y+1,z:ez},homePosition:{x,y:y+1,z},residentIds:[]};}
+function generateVillageWell(cx,cz,meshes){
+  return StructureArt.build('homestead',()=>_buildVillageWell(cx,cz,meshes));
+}
+function _buildVillageWell(cx,cz,meshes){const y=_villageSurface(cx,cz);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const edge=Math.abs(dx)===2||Math.abs(dz)===2;_flattenVillageCell(cx+dx,cz+dz,edge?1:2,meshes);if(edge)_villagePut(cx+dx,y+1,cz+dz,1,meshes);} _villagePut(cx,y+1,cz,WATER_BLOCK,meshes);for(const [dx,dz]of[[-2,-2],[2,-2],[-2,2],[2,2]])for(let h=2;h<=3;h++)_villagePut(cx+dx,y+h,cz+dz,3,meshes);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)===2||Math.abs(dz)===2)_villagePut(cx+dx,y+4,cz+dz,17,meshes);return{x:cx,y:y+1,z:cz};}
+function generateVillageHouse(x,y,z,rotation,houseType,meshes,villageId){
+  const rx=2+houseType%2,rz=2,id=_vid('house',++_houseSeq);
+  const [dx,dz]=[[0,-1],[1,0],[0,1],[-1,0]][rotation&3];
+  const ex=x+dx*(rx+1),ez=z+dz*(rz+1);
+  StructureArt.build('homestead',()=>{
+    for(let i=-rx-1;i<=rx+1;i++)for(let j=-rz-1;j<=rz+1;j++){
+      for(let h=0;h<=4;h++)_villageClear(x+i,y+h,z+j);
+    }
+    for(let i=-rx;i<=rx;i++)for(let j=-rz;j<=rz;j++){
+      _villagePut(x+i,y,z+j,3,meshes);
+      const edgeX=Math.abs(i)===rx,edgeZ=Math.abs(j)===rz;
+      if(!edgeX&&!edgeZ)continue;
+      const door=x+i===ex-dx&&z+j===ez-dz;
+      for(let h=1;h<=3;h++){
+        if(door&&h<=2)continue;
+        // 同じ木材を柱・漆喰・まぐさ・腰壁に描き分ける。
+        const finish=door?2:edgeX&&edgeZ?0:h===1?3:h===2?1:0;
+        const windowPane=h===2&&((i+j)&1)===0;
+        _villagePut(x+i,y+h,z+j,windowPane?GLASS_BLOCK:3,meshes,windowPane?0:finish);
+      }
+    }
+    for(let i=-rx-1;i<=rx+1;i++)for(let j=-rz-1;j<=rz+1;j++)_villagePut(x+i,y+4,z+j,4,meshes);
+  });
+  _flattenVillageCell(ex,ez,11,meshes);
+  return {id,villageId,position:{x,y,z},entrancePosition:{x:ex,y:y+1,z:ez},homePosition:{x,y:y+1,z},residentIds:[]};
+}
 function _createVillager(data){
   const job=data.job||'unemployed',name=data.name||_randomVillagerName();
   const def=HUMANOID_TYPES.wanderingMiner;
@@ -243,8 +271,7 @@ function killHumanoid(mob){
   mob.state=HUMANOID_STATES.DEAD;mob.deadT=.65;mob.hpBar.visible=false;mob.hostile=false;mob.alive=false;if(selectedVillager===mob)closeVillagerUI();
   if(mob.kind==='villager')return;
   const p=mob.root.position,info={type:'mat',key:mob.def.dropKey,value:1,name:'⛏ 採掘者の鉄鉱石'};
-  const mat=new THREE.MeshBasicMaterial({color:0xcaa472,transparent:true,opacity:.9});
-  const mesh=new THREE.Mesh(itemGeo,mat);mesh.position.set(p.x,p.y+.5,p.z);scene.add(mesh);items.push({mesh,mat,info,x:p.x,y:p.y+.5,z:p.z,time:0});
+  spawnLoot(info,p.x,p.y+.5,p.z);
   gs.score+=40;showBonus('放浪の採掘者 +40');playTone(360,.12,.09,'triangle');
 }
 function attackHumanoids(w){

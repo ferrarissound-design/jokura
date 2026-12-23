@@ -314,7 +314,7 @@ function startEndless(){
   ovTitle.style.color='';ovTitle.style.textShadow='';ovTitle.textContent='ジョークラ';
   ovSub.textContent='VOXEL SURVIVAL';
   $endlessBtn.style.display='none';$contBtn.classList.remove('disabled');
-  overlay.classList.add('hide');
+  overlay.classList.remove('home');overlay.classList.add('hide');
   showAlert('♾ ENDLESS MODE！WAVEは無限に続く…');
   playTone(500,.15,.2,'sawtooth');setTimeout(()=>playTone(750,.15,.18,'sawtooth'),160);setTimeout(()=>playTone(1000,.2,.2,'sawtooth'),320);
   saveGame();
@@ -326,9 +326,9 @@ function gameOver(){
   if(typeof railgunSeqAbort==='function')railgunSeqAbort(); // 🚀演出の途中で死んでも残さない
   saveScore(endlessMode); // エンドレス中の死亡は「クリア済みラン」としてランキングに残す
   $endlessBtn.style.display='none';
-  gs.running=false;ovTitle.style.color='#ff4444';ovTitle.style.textShadow='3px 3px 0 #880000,6px 6px 0 #330000';ovTitle.textContent='GAME OVER';if($ovSplash)$ovSplash.textContent='また挑戦しよう！';ovSub.textContent='';ovInfo.innerHTML='スコア: <b>'+gs.score+'</b><br>ウェーブ: '+gs.wave+'　キル: '+gs.kills+'<br>生存日数: '+gs.day+'日<br>🥩 MEAT: '+meat;ovBtn.textContent='RETRY';$contDeathBtn.style.display='';$contBtn.classList.add('disabled');renderRankHUD();overlay.classList.remove('hide');updateOverlaySaveInfo({enableContinueButton:false});
+  gs.running=false;ovTitle.style.color='#ff4444';ovTitle.style.textShadow='3px 3px 0 #880000,6px 6px 0 #330000';ovTitle.textContent='GAME OVER';if($ovSplash)$ovSplash.textContent='また挑戦しよう！';ovSub.textContent='';ovInfo.innerHTML='スコア: <b>'+gs.score+'</b><br>ウェーブ: '+gs.wave+'　キル: '+gs.kills+'<br>生存日数: '+gs.day+'日<br>🥩 MEAT: '+meat;ovBtn.textContent='もう一度';$contDeathBtn.style.display='';$contBtn.classList.add('disabled');renderRankHUD();overlay.classList.remove('hide');updateOverlaySaveInfo({enableContinueButton:false});
 }
-function continueAfterDeath(){P.hp=P.maxHp;P.invT=3;gs.score=Math.floor(gs.score*0.5);gs.running=true;$contDeathBtn.style.display='none';$contBtn.classList.remove('disabled');overlay.classList.add('hide');saveGame();showAlert('コンティニュー！ スコア半減');}
+function continueAfterDeath(){P.hp=P.maxHp;P.invT=3;gs.score=Math.floor(gs.score*0.5);gs.running=true;$contDeathBtn.style.display='none';$contBtn.classList.remove('disabled');overlay.classList.remove('home');overlay.classList.add('hide');saveGame();showAlert('コンティニュー！ スコア半減');}
 function commonReset(){
   if(typeof resetTNTSystem==='function')resetTNTSystem();
   if(typeof resetCrustBomb==='function')resetCrustBomb();
@@ -344,7 +344,7 @@ function commonReset(){
   endlessMode=false;if($endlessBtn)$endlessBtn.style.display='none';
   if(boss){scene.remove(boss.root);disposeObject3D(boss.root);boss=null;$bossWrap.classList.remove('show');}
   if(dragon){scene.remove(dragon.root);disposeObject3D(dragon.root);dragon=null;}dragonWarnPending=false;dragonSpawnT=90;
-  for(const it of items){scene.remove(it.mesh);it.mat.dispose();}items.length=0;
+  for(const it of items){scene.remove(it.mesh);}items.length=0;
   for(const p of projectiles){scene.remove(p.mesh);p.mesh.material.dispose();}projectiles.length=0;
   for(let i=particles.length-1;i>=0;i--){scene.remove(particles[i].mesh);particles[i].mat.dispose();}particles.length=0;
   if(regionEditor){regionEditor.close();regionEditor.resetUndo();}
@@ -383,7 +383,7 @@ async function startGame(){
   $contDeathBtn.style.display='none';
   ovTitle.style.color='';ovTitle.style.textShadow='';ovTitle.textContent='ジョークラ';
   ovSub.textContent='VOXEL SURVIVAL';rotateSplash();
-  overlay.classList.add('hide');initAudio();
+  overlay.classList.remove('home');overlay.classList.add('hide');initAudio();
   gameMode=settings.gameMode==='creative'?'creative':'survival';
   if(typeof dimensionsResetForNewGame==='function')dimensionsResetForNewGame(); // 🌀 新規ゲームは常に通常世界から
   initWorldNoise(Math.floor(Math.random()*999999));
@@ -409,7 +409,7 @@ async function continueGame(){
   const d=await loadSaveData();if(!d)return;
   $contDeathBtn.style.display='none';
   ovTitle.style.color='';ovTitle.style.textShadow='';ovTitle.textContent='ジョークラ';ovSub.textContent='VOXEL SURVIVAL';rotateSplash();
-  overlay.classList.add('hide');initAudio();commonReset();resetInv();loadAchievements(d.achievements);if(typeof loadBiomeDiscoveries==='function')loadBiomeDiscoveries(d.discoveredBiomes);
+  overlay.classList.remove('home');overlay.classList.add('hide');initAudio();commonReset();resetInv();loadAchievements(d.achievements);if(typeof loadBiomeDiscoveries==='function')loadBiomeDiscoveries(d.discoveredBiomes);
   gameMode=d.gameMode==='creative'?'creative':'survival';
   gs.score=d.score||0;gs.kills=d.kills||0;gs.wave=d.wave||0;gs.day=d.day||1;gs.time=d.time||0;gs.nextWave=d.nextWave??30;gs.running=true;
   _wasDayPhase=(gs.time<.4||gs.time>.9); // ロード直後に夜開始イベント（満月抽選）が誤発火しないよう同期
@@ -749,7 +749,7 @@ function tick(now){
     e.hpBar.lookAt(camera.position);
   }
   for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.x+=p.dx*dt;p.y+=p.dy*dt;p.z+=p.dz*dt;p.life-=dt;p.mesh.position.set(p.x,p.y,p.z);let hit=false;if(p.isBossArrow){const dx=p.x-P.x,dy=p.y-(P.y+1),dz=p.z-P.z;if(dx*dx+dy*dy+dz*dz<1.2){dmgPlayer(p.dmg);hit=true;}}else{for(const en of enemies){const ep=en.root.position,dx=p.x-ep.x,dy=p.y-ep.y,dz=p.z-ep.z;if(dx*dx+dy*dy+dz*dz<1.8){hitEnemy(en,p.dmg);if(p.fireA)igniteEnemy(en);if(p.iceA)chillEnemy(en);hit=true;break;}}if(!hit)for(const h of humanoids){if(h.state===HUMANOID_STATES.DEAD)continue;const hp=h.root.position,dx=p.x-hp.x,dy=p.y-(hp.y+1.1),dz=p.z-hp.z;if(dx*dx+dy*dy+dz*dz<1.5){hitHumanoid(h,p.dmg);hit=true;break;}}if(!hit&&boss){const bp=boss.root.position,dx=p.x-bp.x,dy=p.y-bp.y,dz=p.z-bp.z;if(dx*dx+dy*dy+dz*dz<(boss.sc*2)){hitBoss(p.dmg);if(p.fireA)igniteBoss();if(p.iceA)chillBoss();hit=true;}}if(!hit&&dragon){const dp=dragon.root.position,pdx=p.x-dp.x,pdy=p.y-dp.y,pdz=p.z-dp.z;if(pdx*pdx+pdy*pdy+pdz*pdz<2.5){hitDragon(p.dmg,p.diamond===true||p.staff===true);hit=true;}}}if(!hit){const k=vKey(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z));if(voxels[k]&&voxels[k].active)hit=true;}if(hit&&p.fireA)spawnParticles(p.x,p.y,p.z,0xff6622,4);else if(hit&&p.iceA)spawnParticles(p.x,p.y,p.z,0xaaeeff,4);else if(hit&&p.diamond)spawnParticles(p.x,p.y,p.z,0x00e5ff,3);if(hit&&p.staff)spawnParticles(p.x,p.y,p.z,0x88ffff,5);if(hit||p.life<=0){scene.remove(p.mesh);p.mesh.material.dispose();projectiles.splice(i,1);}}
-  for(let i=items.length-1;i>=0;i--){const it=items[i];it.time+=dt;it.mesh.position.y=it.y+Math.sin(it.time*3)*.2;it.mesh.rotation.y+=dt*2;const dx=P.x-it.x,dz=P.z-it.z,dy=P.y-it.y;if(dx*dx+dy*dy+dz*dz<3){pickupItem(it.info);scene.remove(it.mesh);it.mat.dispose();items.splice(i,1);continue;}if(it.time>25){scene.remove(it.mesh);it.mat.dispose();items.splice(i,1);}}
+  for(let i=items.length-1;i>=0;i--){const it=items[i];it.time+=dt;it.mesh.position.y=it.y+Math.sin(it.time*3)*.2;it.mesh.rotation.y+=dt*2;const dx=P.x-it.x,dz=P.z-it.z,dy=P.y-it.y;if(dx*dx+dy*dy+dz*dz<3){pickupItem(it.info);scene.remove(it.mesh);items.splice(i,1);continue;}if(it.time>25){scene.remove(it.mesh);items.splice(i,1);}}
   updateParticles(dt);
   hudT+=dt;if(hudT>.1){updateHUD();hudT=0;}
   minimapT+=dt;if(minimapT>MINIMAP_INTERVAL){if(inEndZone&&typeof drawEndZoneMinimap==='function')drawEndZoneMinimap();else drawMinimap();minimapT=0;}

@@ -149,14 +149,21 @@ const _weSingMotes=[];
 let _weMoteT=0;
 const _weSingCoreGeo=new THREE.SphereGeometry(1,14,10);
 const _weSingCoreMat=new THREE.MeshBasicMaterial({color:0x0a0410,transparent:true,opacity:.96,fog:false});
-const _weSingHaloGeo=new THREE.RingGeometry(0.55,1,28);
-const _weSingHaloMat=new THREE.MeshBasicMaterial({color:0x8a2aff,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,fog:false});
+// 事象の地平面の外に、欠けた二重の光輪を描く。
+const _weSingHaloGeo=VoxelArt.geometry(b=>{
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,x=Math.cos(a),y=Math.sin(a);
+    b(i%6?0x9940ed:0xff98ff,x*1.28,y*1.28,0,.37,.18,.07,a);
+    if(i%8<6)b(i%8===0?0xfceaff:0x7051ff,x*1.68,y*1.68,.12,.09,.19,.1,a);
+  }
+});
+const _weSingHaloMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.9,depthWrite:false,fog:false});
 const _weMoteGeo=new THREE.BoxGeometry(.1,.1,.1);
 function _weBuildSingularityVisual(cx,cy,cz){
   if(!_weSingGroup){
     _weSingGroup=new THREE.Group();_weSingGroup.frustumCulled=false;
     _weSingCore=new THREE.Mesh(_weSingCoreGeo,_weSingCoreMat.clone());_weSingCore.frustumCulled=false;
-    _weSingHalo=new THREE.Mesh(_weSingHaloGeo,_weSingHaloMat.clone());_weSingHalo.rotation.x=Math.PI/2.3;_weSingHalo.frustumCulled=false;
+    _weSingHalo=new THREE.Mesh(_weSingHaloGeo,_weSingHaloMat.clone());_weSingHalo.rotation.x=Math.PI/2.7;_weSingHalo.frustumCulled=false;
     _weSingGroup.add(_weSingCore,_weSingHalo);
   }
   _weSingGroup.position.set(cx,cy,cz);

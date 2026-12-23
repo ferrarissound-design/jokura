@@ -163,6 +163,15 @@ function _railAnnihilateEntitiesAlongLine(ox,oy,oz,dir){
 let _railBeams=[];
 const _railBeamCoreGeo=new THREE.CylinderGeometry(1,1,1,7,1,true);
 const _railBeamGlowGeo=new THREE.CylinderGeometry(1,1,1,10,1,true);
+// 射線に沿って短時間だけ広がる磁場の輪。独立した光点を一つにまとめる。
+const _railWakeGeo=VoxelArt.geometry(b=>{
+  for(const y of [2,5,10,17,26]){
+    for(let i=0;i<16;i++){
+      const a=(i+y*.12)*Math.PI/8;
+      b(i%4?0x38c9ff:0xe5fdff,Math.sin(a),y,Math.cos(a),i%4?.24:.36,i%4?.08:.19,.09,0,0,a);
+    }
+  }
+});
 const _railUpAxis=new THREE.Vector3(0,1,0);
 function _railSpawnBeam(ox,oy,oz,dir){
   const C=RailgunConfig,len=C.maxRange;
@@ -176,7 +185,11 @@ function _railSpawnBeam(ox,oy,oz,dir){
   core.position.set(mx,my,mz);glow.position.set(mx,my,mz);
   core.scale.set(.05,len,.05);glow.scale.set(.2,len,.2);
   scene.add(core);scene.add(glow);
-  _railBeams.push({core,glow,coreMat,glowMat,t:0,life:C.beamLife});
+  const wake=new THREE.Mesh(_railWakeGeo,new THREE.MeshBasicMaterial({
+    transparent:true,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false
+  }));
+  wake.quaternion.copy(q);wake.position.set(ox,oy,oz);wake.scale.set(.45,1,.45);scene.add(wake);
+  _railBeams.push({core,glow,wake,coreMat,glowMat,t:0,life:C.beamLife});
   const n=isTouch?4:9;
   for(let i=0;i<n;i++){
     const d=Math.random()*Math.min(16,len);
@@ -186,13 +199,14 @@ function _railSpawnBeam(ox,oy,oz,dir){
 function _railUpdateBeams(dt){
   for(let i=_railBeams.length-1;i>=0;i--){
     const b=_railBeams[i];b.t+=dt;const q=Math.min(1,b.t/b.life),fade=1-q;
+    b.wake.scale.set(.45+2*q,1+q,.45+2*q);b.wake.material.opacity=fade;
     b.coreMat.opacity=.95*fade*fade;b.glowMat.opacity=.32*fade;
     const gs2=.2*(1+q*1.8);b.glow.scale.x=gs2;b.glow.scale.z=gs2;
-    if(b.t>=b.life){scene.remove(b.core);scene.remove(b.glow);b.coreMat.dispose();b.glowMat.dispose();_railBeams.splice(i,1);}
+    if(b.t>=b.life){scene.remove(b.core,b.glow,b.wake);b.coreMat.dispose();b.glowMat.dispose();b.wake.material.dispose();_railBeams.splice(i,1);}
   }
 }
 function _railResetBeams(){
-  for(const b of _railBeams){scene.remove(b.core);scene.remove(b.glow);b.coreMat.dispose();b.glowMat.dispose();}
+  for(const b of _railBeams){scene.remove(b.core,b.glow,b.wake);b.coreMat.dispose();b.glowMat.dispose();b.wake.material.dispose();}
   _railBeams.length=0;
 }
 
@@ -327,7 +341,7 @@ function updateRailgunBtn(){
   const has=isCreative()||(inv.railgun|0)>0;
   const show=!isDesktop&&gs.running&&has;
   btn.style.display=show?'':'none';
-  if(show){const n=isCreative()?'∞':(inv.railgun|0);btn.innerHTML='<span class="aIcon">🚀</span><span class="aLabel">RAILGUN '+n+'</span>';}
+  if(show){const n=isCreative()?'∞':(inv.railgun|0);btn.querySelector('.aLabel').textContent='RAILGUN '+n;}
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

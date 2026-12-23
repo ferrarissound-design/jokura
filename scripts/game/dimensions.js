@@ -48,7 +48,7 @@ function _disposeLooseRuntime(){
   _disposeRuntimeList(enemies.splice(0));
   _disposeRuntimeList(mobs.splice(0));
   _disposeRuntimeList(humanoids.splice(0));
-  for(const it of items.splice(0)){scene.remove(it.mesh);if(it.mat)it.mat.dispose();}
+  for(const it of items.splice(0)){scene.remove(it.mesh);}
   for(const p of projectiles.splice(0)){scene.remove(p.mesh);if(p.mesh&&p.mesh.material)p.mesh.material.dispose();}
   if(boss){scene.remove(boss.root);disposeObject3D(boss.root);boss=null;}
   if(dragon){scene.remove(dragon.root);disposeObject3D(dragon.root);dragon=null;}
@@ -89,7 +89,7 @@ function _discardOverworldRuntime(){
   _stagedOverworldContinueRuntime=null;
   const s=_overworldRuntimeSnapshot;_overworldRuntimeSnapshot=null;if(!s)return;
   _disposeRuntimeList(s.enemies);_disposeRuntimeList(s.mobs);_disposeRuntimeList(s.humanoids);
-  for(const it of s.items){scene.remove(it.mesh);if(it.mat)it.mat.dispose();}
+  for(const it of s.items){scene.remove(it.mesh);}
   for(const p of s.projectiles){scene.remove(p.mesh);if(p.mesh&&p.mesh.material)p.mesh.material.dispose();}
   _disposeRuntimeList([s.boss,s.dragon]);
 }

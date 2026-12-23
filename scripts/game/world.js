@@ -470,15 +470,40 @@ function tntTex(top){
   }
   return _mkTex(c);
 }
-// ore: stone body sprinkled with mineral blobs
+// 鉱脈は影、鉱石、反射光を1ピクセルずつずらして重ねる。
 function oreTex(stoneCol,oreCol,seed){
-  const[c,x]=_texCtx();const r=_rng(seed);
-  for(let j=0;j<TEX_SIZE;j++)for(let i=0;i<TEX_SIZE;i++){const v=r();x.fillStyle=_shade(stoneCol,v<.3?.1:v<.55?-.12:0);x.fillRect(i,j,1,1);}
-  const pts=[[0,0],[1,0],[0,1],[1,1],[2,1],[1,2]];
-  for(let b=0;b<6;b++){
-    const bx=1+Math.floor(r()*(TEX_SIZE-3)),by=1+Math.floor(r()*(TEX_SIZE-3)),n=2+Math.floor(r()*4);
-    for(let p=0;p<n;p++){const o=pts[Math.floor(r()*pts.length)];x.fillStyle=_shade(oreCol,r()<.5?0:.18);x.fillRect(bx+o[0],by+o[1],1,1);}
+  const [c,x]=_texCtx(),r=_rng(seed);
+  for(let j=0;j<16;j++)for(let i=0;i<16;i++){
+    x.fillStyle=_shade(stoneCol,(r()-.5)*.23);x.fillRect(i,j,1,1);
   }
+  for(const [u,v,w] of [[2,2,3],[9,1,4],[6,6,4],[1,10,3],[10,11,3],[13,6,2]]){
+    x.fillStyle=_shade(stoneCol,-.45);x.fillRect(u-1,v,w+2,w+1);
+    x.fillStyle=_shade(oreCol,-.32);x.fillRect(u,v,w,w);
+    x.fillStyle=_shade(oreCol,.02);x.fillRect(u,v,w-1,w-1);
+    x.fillStyle=_shade(oreCol,.48);x.fillRect(u,v,w-1,1);
+  }
+  return _mkTex(c);
+}
+function glassTex(){
+  const [c,x]=_texCtx();
+  x.fillStyle='#97dbff44';x.fillRect(0,0,16,16);
+  x.fillStyle='#74b8c9';x.fillRect(0,15,16,1);x.fillRect(15,0,1,16);
+  x.fillStyle='#daffff';x.fillRect(0,0,16,1);x.fillRect(0,0,1,16);
+  x.fillStyle='#ffffffad';
+  for(let i=0;i<4;i++){x.fillRect(2+i,5-i,1,2);x.fillRect(10+i,13-i,1,1);}
+  return _mkTex(c);
+}
+function torchTex(glow){
+  const [c,x]=_texCtx();
+  x.fillStyle=glow?'#000':'#894131';x.fillRect(0,0,16,16);
+  if(!glow){
+    x.fillStyle='#522d29';x.fillRect(1,0,3,16);x.fillRect(11,0,2,16);
+    x.fillStyle='#242034';x.fillRect(0,5,16,3);x.fillRect(0,14,16,2);
+    x.fillStyle='#ffc454';x.fillRect(0,6,16,1);
+  }
+  x.fillStyle='#ff5210';x.fillRect(0,0,16,5);
+  x.fillStyle='#ffb818';x.fillRect(0,0,16,3);x.fillRect(5,3,8,1);
+  x.fillStyle='#ffffab';x.fillRect(0,0,16,1);
   return _mkTex(c);
 }
 // 🔱 LONGINUS「審判石」: 暗い岩肌に白金色の亀裂が数本走る（発光は material 側の emissive で付与）
@@ -514,6 +539,7 @@ function smat(map,extra){
 }
 const meadowMaterial=makeMeadowMaterial();
 const _T={
+  glass:glassTex(),torch:torchTex(false),flame:torchTex(true),
   grassTop:naturalTex(0x74a349,11,.11,7), grassSide:grassSideTex(0x74a349,0x905e43,12), dirt:naturalTex(0x905e43,13,.13,10),
   forestTop:naturalTex(0x459559,14,.11,8), forestSide:grassSideTex(0x459559,0x58462c,15),
   // neutral (near-white) grass-top used in-world: the actual green comes from
@@ -523,7 +549,7 @@ const _T={
   logSide:logSideTex(0x865232,23), logTop:logTopTex(0x9a7a4f,24), brick:brickTex(0xc05a4a,25),
   greyStone:naturalTex(0x747d82,26,.12,10), volcano:naturalTex(0x453c4b,27,.14,10), snow:naturalTex(0xe6edf2,28,.04,5),
   caveDirt:naturalTex(0x62432b,29,.13,10), coal:oreTex(0x85888b,0x1a1a1a,30), deepStone:naturalTex(0x30343b,31,.14,10),
-  iron:oreTex(0x8a8f98,0xcaa472,32), diamond:oreTex(0x7fb6c8,0x3fe0ff,33), lava:magmaTex(),
+  iron:oreTex(0x8a8f98,0xcaa472,32), diamond:oreTex(0x425b78,0x3fe0ff,33), lava:magmaTex(),
   ice:noisyTex(0xbfe6ff,61,.07), obsidian:noisyTex(0x1b0b2e,62,.35), crystal:oreTex(0x8a8f98,0xcc66ff,63),
   cactus:noisyTex(0x2e9e4f,64,.16), mushroom:oreTex(0xd0483e,0xffe9d0,65), clay:noisyTex(0xb0a08c,66,.1),
   woolBlk:noisyTex(0xf4f4ec,71,.05),
@@ -556,15 +582,15 @@ const blockMats=BLOCK_COLORS.map((c,i)=>{
     case COAL_ORE: return smat(_T.coal,{roughness:.95,metalness:.05,emissive:0x111111,emissiveIntensity:.05});
     case DEEP_STONE: return smat(_T.deepStone,{roughness:.8,metalness:.15,emissive:0x0a0d1a,emissiveIntensity:.1});
     case IRON_ORE: return smat(_T.iron,{roughness:.7,metalness:.35,emissive:0x3a1500,emissiveIntensity:.08});
-    case DIAMOND_ORE: return smat(_T.diamond,{roughness:.15,metalness:.7,emissive:0x00aaff,emissiveIntensity:.45,transparent:true,opacity:.95});
-    case TORCH_BLOCK: return new THREE.MeshStandardMaterial({color:0x3a2410,roughness:.6,metalness:0,emissive:0xff8a1e,emissiveIntensity:1.15,vertexColors:false});
+    case DIAMOND_ORE: return smat(_T.diamond,{roughness:.15,metalness:.7,emissive:0x00b8ff,emissiveMap:_T.diamond,emissiveIntensity:.75});
+    case TORCH_BLOCK: return new THREE.MeshStandardMaterial({map:_T.torch,roughness:.7,emissiveMap:_T.flame,emissive:0xffffff,emissiveIntensity:1.5});
     case ICE_BLOCK: return smat(_T.ice,{roughness:.05,metalness:.3,transparent:true,opacity:.85,emissive:0x99ccff,emissiveIntensity:.12});
     case OBSIDIAN_BLOCK: return smat(_T.obsidian,{roughness:.15,metalness:.5,emissive:0x30105a,emissiveIntensity:.35});
-    case CRYSTAL_BLOCK: return smat(_T.crystal,{roughness:.2,metalness:.4,emissive:0xaa44ff,emissiveIntensity:.4});
+    case CRYSTAL_BLOCK: return smat(_T.crystal,{roughness:.2,metalness:.4,emissive:0xcc77ff,emissiveMap:_T.crystal,emissiveIntensity:.8});
     case CACTUS_BLOCK: return smat(_T.cactus);
     case MUSHROOM_BLOCK: return smat(_T.mushroom,{emissive:0x441111,emissiveIntensity:.12});
     case CLAY_BLOCK: return smat(_T.clay);
-    case GLASS_BLOCK: return new THREE.MeshStandardMaterial({color:0xbfe6ff,roughness:.05,metalness:.15,transparent:true,opacity:.32,emissive:0x113344,emissiveIntensity:.06,vertexColors:true});
+    case GLASS_BLOCK: return new THREE.MeshStandardMaterial({map:_T.glass,roughness:.15,metalness:.08,transparent:true,opacity:.86,depthWrite:false,emissive:0x113344,emissiveIntensity:.06,vertexColors:true});
     case WOOL_BLOCK: return smat(_T.woolBlk,{roughness:1});
     case LEAF_BLOCK: return smat(_T.leaf,{roughness:1});
     case TNT_BLOCK: return faceMats(_T.tntSide,_T.tntTop,_T.tntTop);

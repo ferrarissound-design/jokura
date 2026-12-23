@@ -60,21 +60,13 @@ body.creative #goalLabel{display:none}
 body.creative #dungeonKeyBtn{display:none!important}
 #invPanel{display:none}
 .invRow{display:none}
-#craftPanel{position:absolute;top:calc(373px + var(--safeT));left:calc(10px + var(--safeL));width:190px;max-height:calc(100vh - 402px - var(--safeT) - var(--safeB));background:rgba(0,0,0,.88);border:1px solid rgba(38,198,218,.4);border-radius:8px;z-index:20;display:none;pointer-events:auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#craftPanel{position:absolute;display:none;pointer-events:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
 #craftPanel.open{display:block}
-/* 横向きスマホ等の低い viewport では上の HUD 列(topBar〜craftBtn)だけで
-   400px超を使ってしまい、top:373px + max-height の計算が画面外/0以下になって
-   パネルが事実上表示できなくなる。低い viewport では画面上部から張り直し、
-   HUD 表示中でも(パネルは不透明背景なので)スクロールで全レシピへ到達できるようにする。 */
-@media (max-height:480px){
-  #craftPanel{top:calc(6px + var(--safeT));max-height:calc(100vh - 12px - var(--safeT) - var(--safeB))}
-}
-.citem{padding:0 10px;height:32px;font-size:11px;font-weight:700;color:#ddd;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;touch-action:manipulation;display:flex;align-items:center;-webkit-tap-highlight-color:transparent;letter-spacing:.3px}
+.citem{display:flex;align-items:center;cursor:pointer;border:none;border-bottom:1px solid #94c2c929;background:transparent;width:100%;text-align:left}
 .citem:last-child{border-bottom:none}
-.citem:active{background:rgba(255,255,255,.1)}
-.citem.locked{opacity:.35;pointer-events:none}
-.citem.done{color:#7ecfff55;pointer-events:none}
-.citem.header{height:24px;font-size:9px;color:#ffd76e;background:rgba(249,211,66,.08);letter-spacing:1px;pointer-events:none;justify-content:center}
+.citem:not(.locked,.done,.header):is(:active,:hover){background:#75cab422}
+.citem:is(.locked,.done,.header){cursor:default}
+.citem.header{justify-content:center}
 #xhair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;z-index:5}
 #xhair::before,#xhair::after{content:'';position:absolute;background:rgba(255,255,255,.7);border-radius:1px}
 #xhair::before{width:2px;height:100%;left:50%;transform:translateX(-50%)}
@@ -95,7 +87,6 @@ body.creative #dungeonKeyBtn{display:none!important}
 /* ── ホットバー: 画面下部に固定・横一列・横スクロール対応 ── */
 #hotbar{position:absolute;bottom:calc(8px + var(--safeB));left:calc(8px + var(--safeL));right:calc(8px + var(--safeR));display:flex;gap:5px;justify-content:center;pointer-events:auto;z-index:11;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding:2px;scrollbar-width:none}
 #hotbar::-webkit-scrollbar{display:none}
-.tntDot{transform:scale(1.25)}
 #tntModeBtn{position:absolute;bottom:calc(61px + var(--safeB));left:50%;transform:translateX(-50%);z-index:14;padding:5px 10px;border:2px solid #f08b36;border-radius:7px;background:rgba(45,15,10,.88);color:#fff;font:700 9px 'Press Start 2P',monospace;pointer-events:auto;white-space:nowrap}
 #tntControl{position:absolute;left:50%;bottom:calc(108px + var(--safeB));transform:translateX(-50%) translateY(12px);z-index:32;min-width:min(520px,92vw);padding:7px;border:2px solid rgba(255,116,45,.85);border-radius:9px;background:rgba(25,12,10,.94);box-shadow:0 5px 22px #0009;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .14s,transform .14s}
 #tntControl.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
@@ -163,23 +154,92 @@ body.creative #dungeonKeyBtn{display:none!important}
 #minimap.big #miniCoords{display:none}
 #miniCoords{position:absolute;left:3px;bottom:2px;display:none;font-size:8px;font-weight:700;color:#cfe8ff;text-shadow:1px 1px 0 #000;letter-spacing:.3px;pointer-events:none}
 #miniCanvas{width:100%;height:100%;display:block}
-#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:999;pointer-events:auto}
+/* タイトルとリザルト。縦に収まらない場合はメニュー内でスクロールする。 */
+#overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:999;
+  background:#051522e8;color:#fff9e7;pointer-events:auto;font-family:system-ui,sans-serif;
+}
+#overlay.home{
+  justify-content:flex-start;
+  background:linear-gradient(90deg,#03191fef,#021b25a8 26%,transparent 58%),
+    url('../assets/interface/valley.webp') 65% center/cover no-repeat #071e29;
+}
 #overlay.hide{display:none}
-/* ovContent が画面より縦に長くなっても(長文追加時など)タイトルが safe-area の外に
-   はみ出て見えなくならないよう、.menuCard と同じ「内側で縦スクロール」方式にする。 */
-#ovContent{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:calc(10px + var(--safeT)) calc(12px + var(--safeR)) calc(10px + var(--safeB)) calc(12px + var(--safeL))}
-#ovTitle{font-family:'Press Start 2P',monospace;font-size:min(38px,9.5vw);color:#f9d342;text-shadow:3px 3px 0 #a86c00,6px 6px 0 #4a3000,0 0 30px #f9d34266;text-align:center;line-height:1.3;letter-spacing:2px}
-#ovSplash{font-family:'Press Start 2P',monospace;font-size:min(8px,2.3vw);color:#ffff55;text-shadow:1px 1px 0 #888800;transform:rotate(-4deg);letter-spacing:.5px;margin:-4px 0 2px}
-#ovSub{font-family:'Press Start 2P',monospace;font-size:min(9px,2.5vw);color:#aaa;letter-spacing:2px;text-shadow:1px 1px 0 #000}
-#ovInfo{font-size:min(11px,3vw);color:#ccc;text-align:center;line-height:1.9;letter-spacing:.3px;text-shadow:1px 1px 0 #000}
-.mc-btn{display:block;width:min(340px,82vw);padding:13px 0;font-family:'Press Start 2P',monospace;font-size:min(11px,3vw);font-weight:400;cursor:pointer;letter-spacing:1px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-align:center;border:none;color:#ddd;text-shadow:1px 1px 0 #111;background:linear-gradient(to bottom,#6b6b6b 0%,#4a4a4a 100%);box-shadow:inset 2px 2px 0 rgba(255,255,255,.25),inset -2px -2px 0 rgba(0,0,0,.4),0 3px 0 #222;border-radius:2px;transition:filter .1s}
-.mc-btn:active{filter:brightness(1.25);box-shadow:inset 2px 2px 0 rgba(255,255,255,.15),inset -2px -2px 0 rgba(0,0,0,.3),0 1px 0 #222;transform:translateY(2px)}
-.mc-btn.disabled{opacity:.38;pointer-events:none;filter:grayscale(.5)}
-#ovBtn{background:linear-gradient(to bottom,#6b8b6b 0%,#4a6a4a 100%)}
-#contBtn{background:linear-gradient(to bottom,#5b7b8b 0%,#3a5a6a 100%)}
-.mc-btn.secondary{background:linear-gradient(to bottom,#5f5578 0%,#3d3557 100%);width:min(260px,70vw);padding:10px 0;font-size:min(9px,2.5vw)}
-#saveInfo{font-family:'Press Start 2P',monospace;font-size:min(7px,2vw);color:#7ecfff66;letter-spacing:.3px;text-align:center}
-#rankInfo{text-align:center;margin-top:2px;min-height:0}
+#ovContent{
+  width:min(445px,100%);max-height:100%;overflow:auto;scrollbar-width:thin;
+  padding:calc(16px + var(--safeT)) 22px calc(16px + var(--safeB));
+  overscroll-behavior:contain;touch-action:pan-y;text-align:center;
+}
+#ovContent *{touch-action:pan-y}
+.home #ovContent{margin-left:max(5vw,var(--safeL));width:clamp(355px,35vw,510px)}
+#ovTitle{font:900 clamp(29px,5vw,46px) system-ui;letter-spacing:.03em}
+.home #ovTitle{
+  background:url('../assets/interface/jokura.svg') center/contain no-repeat;
+  width:100%;aspect-ratio:88/24;font-size:0;filter:drop-shadow(0 5px 0 #00132170);
+}
+#ovSub{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 18px;color:#fff0b9;font:bold 13px monospace;letter-spacing:.29em}
+#ovSub::before,#ovSub::after{content:"";width:17%;height:2px;background:linear-gradient(to right,transparent,#f7c772)}
+#ovSub::after{transform:rotate(180deg)}
+#ovSub:empty,.home #ovInfo,.home #ovSplash,#contBtn.disabled,#saveInfo:empty,#rankInfo:empty{display:none}
+#ovInfo{line-height:1.8;margin:12px 0;color:#d4e8e9;font-size:14px}
+#ovSplash{color:#ffdd87;font-weight:800}
+.titleActions,.titleTools{display:grid;gap:10px}
+.titleTools{grid-template-columns:1fr 1fr;margin-top:16px}
+.mc-btn{
+  width:100%;min-width:0;overflow-wrap:anywhere;min-height:48px;padding:10px 14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font:800 15px/1.45 system-ui,sans-serif;letter-spacing:.06em;text-shadow:0 2px #00151b;
+  border:1px solid #7a9da4;border-radius:5px;background:linear-gradient(#193f4cee,#0c2937f5);
+  color:#fff9e6;box-shadow:inset 0 2px #ffffff1a,0 3px #02161f,0 4px 10px #031d2a80;
+  transition:transform .16s,filter .16s;
+}
+.mc-btn.secondary{font-size:14px;min-height:44px;padding:8px 6px}
+.mc-btn svg{width:19px;height:19px;fill:#a5d9d5}
+#saveSlotsBtn{grid-column:span 2}
+#ovBtn,#contBtn{min-height:57px;font-size:18px}
+#ovBtn{
+  color:#372006;background:linear-gradient(#ffe18b,#ffc047);border:2px solid #ffebad;
+  text-shadow:0 1px #ffecad;box-shadow:inset 0 -3px #ed9f39,0 3px #904119,0 6px 13px #00171e88;
+}
+#ovBtn::before{content:"";width:15px;height:16px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#contBtn{background:linear-gradient(#167868,#0f504b);border-color:#82e0c0;font-size:15px}
+#modeBtn{justify-content:space-between;color:#ffe199;padding-inline:18px}
+#modeBtn::before{content:'モード';color:#d8e8e8;font-size:13px}
+#modeBtn::after{content:'⇄';font:900 21px/1 system-ui;color:#ffdf8c}
+#modeBtn.creativeMode{color:#80ffe9}
+#endlessBtn,#contDeathBtn{display:block;margin-top:12px}
+@media(hover:hover){.mc-btn:hover{filter:brightness(1.17);transform:translateY(-2px)}}
+.mc-btn:active{transform:translateY(2px)}
+.mc-btn:focus-visible{outline:3px solid #fffbba;outline-offset:3px}
+#saveInfo,#rankInfo{font:600 12px/1.6 system-ui;color:#d3eded;margin-top:15px;text-shadow:1px 1px #021824;overflow-wrap:anywhere}
+
+.fieldTips{margin:12px auto;text-align:left;color:#ffe5a4;font-size:14px;cursor:pointer}
+@media(max-aspect-ratio:1/1){
+  #overlay.home{
+    align-items:flex-end;justify-content:center;
+    background:linear-gradient(transparent 21%,#051d2d77 43%,#021d2bef 66%,#021921 100%),
+      url('../assets/interface/valley.webp') 84% top/auto 57% no-repeat #041f2c;
+  }
+  .home #ovContent{width:min(440px,100%);margin:0;padding-bottom:calc(24px + var(--safeB))}
+  .home #ovTitle{width:82%;margin:auto}
+  #ovSub{font-size:11px;margin:2px 0 12px}
+  .mc-btn.secondary{font-size:13px}
+}
+@media(max-height:690px){
+  #ovSub{font-size:10px;margin:1px 0 10px}
+  .mc-btn,.mc-btn.secondary{min-height:38px;padding-block:6px;font-size:13px}
+  #ovBtn,#contBtn{min-height:44px;font-size:15px}
+  .titleActions,.titleTools{gap:7px}
+  .titleTools{margin-top:10px}
+  .home #ovTitle{max-width:260px;margin:auto}
+}
+@media(orientation:landscape) and (max-height:480px){
+  .home #ovContent{margin-left:max(2vw,var(--safeL));padding-block:9px;width:335px}
+  .home #ovTitle{max-width:190px}
+  .home #ovSub{font-size:9px}
+  .mc-btn,.mc-btn.secondary{min-height:32px;font-size:12px}
+  #ovBtn,#contBtn{min-height:36px}
+}
 #coordsDisplay{position:absolute;top:calc(126px + var(--safeT));right:calc(8px + var(--safeR));font-size:8px;color:var(--ui-muted);letter-spacing:.5px;z-index:10;text-shadow:var(--ui-shadow);text-align:right}
 #cdBar{position:absolute;bottom:calc(180px + var(--safeB));right:calc(14px + var(--safeR));width:80px;height:5px;background:rgba(0,0,0,.4);border-radius:2px;z-index:10;overflow:hidden}
 #cdFill{height:100%;width:0%;background:#f80;border-radius:2px;transition:width .05s}
@@ -1075,3 +1135,68 @@ body.creative #destabGaugeWrap{margin-top:1px}
     max-height:calc(100dvh - var(--safeT) - var(--safeB) - 14px);
   }
 }
+
+/* 冒険中の共通パネルと装備欄 */
+:root{
+  --ui-bg:rgba(6,28,38,.81);--ui-bg-active:rgba(27,71,82,.95);
+  --ui-border:rgba(158,216,221,.46);--ui-highlight:#ffdb7a;--ui-muted:#c4d9db;
+  --ui-radius:9px;--ui-radius-sm:6px;
+  --panel:linear-gradient(155deg,#183d49,#0d2532 42%,#081c28);
+  --panel-shadow:inset 0 2px #b3f4fd17,0 5px 0 #05131c,0 16px 40px #01081185;
+}
+.menuPanel{background:#031521b8}
+.menuCard,.hudPopover,#craftPanel{
+  background:var(--panel);border:1px solid #5f8791;border-radius:12px;
+  box-shadow:var(--panel-shadow);color:#fff8e7;scrollbar-color:#629099 #102c37;
+}
+.menuTitle,#pauseTitle{color:#ffe49a;font:900 19px/1.4 system-ui;letter-spacing:.08em;text-shadow:0 2px #04212c}
+.menuText{font-size:13px;color:#dae9e9;text-shadow:none}
+.menuText b,.setLabel{color:#ffde94}
+.pmBtn,.segBtn,.bagTab,.popItem{border-radius:6px;font-family:system-ui}
+.pmBtn,.segBtn,.popItem{box-shadow:inset 0 1px #ffffff19,0 2px #031721}
+.settingToggle{font-size:14px;padding:11px 16px;margin:6px auto}
+.settingToggle.on,.segBtn.sel{background:#17625d;color:#c3ffdf;border:1px solid #55b69f;box-shadow:inset 0 1px #ffffff19}
+.settingToggle.off{background:#472e3d;color:#ffb5a5;border:1px solid #935969;box-shadow:none}
+.segBtn:not(.sel),.popItem,.saveSlot{background:#0a202c;border:1px solid #305460;color:#d9e7e6}
+.saveSlot.active,.bagTab.sel,.bagItem.sel,.hslot.active{border-color:#ffda72;box-shadow:inset 0 0 0 1px #ffda7266,0 2px 0 #261c14;background:linear-gradient(#453e35,#28313a)}
+.menuClose,#resumeBtn{color:#281a12;background:linear-gradient(#ffe092,#ffbd4c);box-shadow:inset 0 1px #fff0c4,0 3px #945026;text-shadow:none}
+#pauseOverlay{background:#031521c7;gap:clamp(7px,2vh,16px);overflow:auto;touch-action:pan-y;padding:12px}
+#pauseOverlay .pmBtn{width:min(270px,85vw);padding:clamp(7px,1.5vh,13px) 16px}
+#pauseOverlay .pmBtn:not(#resumeBtn){background:#173947;border:1px solid #547e89;color:#e4f7f6}
+#pauseTitle{margin-top:auto}
+#pauseOverlay .pmBtn:last-child{margin-bottom:auto}
+.bagTab{font-size:12px;padding:8px}
+.bagItem{border:1px solid #355765;background:linear-gradient(#123443,#071e29);gap:7px;min-height:93px}
+.bagItem.empty,.bagItem.locked{opacity:.75;filter:saturate(.54)}
+.bagName{font-size:11px}
+.bagCount{font-size:12px}
+.bagIcon{width:44px;height:44px}
+.itemArt{display:inline-block;flex:none;width:100%;height:100%;background:url('../assets/interface/inventory.webp') no-repeat;background-size:800% 800%;vertical-align:middle;pointer-events:none;filter:drop-shadow(0 2px 1px #03131acc)}
+img.itemArt{background:none;object-fit:contain}
+.aIcon .itemArt{width:27px;height:27px}
+#mainActIcon .itemArt{width:35px;height:35px}
+#hotbar{justify-content:safe center;scrollbar-width:none}
+.hslot{background:#092231e3;border-color:#8cb3b990;box-shadow:inset 0 2px #b4e6f51c,0 2px #06151c;color:#ecf7f6}
+.hslot .dot{width:23px;height:23px}
+@media(max-width:520px),(max-height:500px){.hslot .dot{width:19px;height:19px}}
+#hpBar,#fdBar{position:relative;overflow:hidden;border-radius:3px}
+#hpBar::after,#fdBar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#0318208c calc(10% - 1px) 10%);pointer-events:none}
+#minimap{box-shadow:0 0 0 2px #112935,0 4px 10px #05172677;border-color:#bbd9cf}
+#craftPanel{
+  top:calc(58px + var(--safeT));left:calc(10px + var(--safeL));
+  width:min(365px,100vw - 20px - var(--safeL) - var(--safeR));
+  max-height:calc(100dvh - 133px - var(--safeT) - var(--safeB));z-index:60;
+}
+#craftPanel *{touch-action:pan-y}
+.craftHeading{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:#163644;color:#ffe399;border-bottom:1px solid #4c7079;font:bold 16px system-ui}
+.craftHeading button{width:34px;height:34px;cursor:pointer;background:#0a212e;color:white;border-radius:6px;border:1px solid #53757c;font-size:19px}
+.citem{height:auto;min-height:55px;gap:12px;font:700 13px/1.45 system-ui;padding:9px 12px;color:#fff5da}
+.citem .itemArt{width:38px;height:38px}
+.citem:not(.locked,.done,.header)::after{content:"＋";color:#81ebbf;font-weight:900;margin-left:auto}
+.citem small{display:block;font:500 11px/1.5 system-ui;color:#b7d6dc}
+.citem.locked,.citem.done{opacity:1;color:#b9ced0}
+.citem.locked .itemArt,.citem.done .itemArt{opacity:.62}
+.citem.done small{color:#83dab1}
+.citem.locked small{color:#ffbeaa}
+.citem.header{min-height:34px;font-size:13px;background:#1c424d}
+@media(max-height:500px){#craftPanel{top:calc(6px + var(--safeT));max-height:calc(100dvh - 12px - var(--safeT) - var(--safeB))}}

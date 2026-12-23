@@ -376,14 +376,8 @@ function killBoss(){
   const bossRoot=boss.root;
   for(let i=0;i<12;i++)setTimeout(()=>spawnParticles(bp.x+(Math.random()-.5)*4,bp.y+(Math.random()-.5)*3,bp.z+(Math.random()-.5)*4,deathColor,5),i*80);
   const wDrop=[1,2,3,4][Math.floor(Math.random()*4)];
-  const it=ITEM_DEFS[wDrop];
-  const mat=new THREE.MeshBasicMaterial({color:it.color,transparent:true,opacity:.9});
-  const m=new THREE.Mesh(itemGeo,mat);m.position.set(bp.x,bp.y+1,bp.z);scene.add(m);
-  items.push({mesh:m,mat,info:it,x:bp.x,y:bp.y+1,z:bp.z,time:0});
-  const hp=ITEM_DEFS[0];
-  const mat2=new THREE.MeshBasicMaterial({color:hp.color,transparent:true,opacity:.9});
-  const m2=new THREE.Mesh(itemGeo,mat2);m2.position.set(bp.x+1,bp.y+1,bp.z);scene.add(m2);
-  items.push({mesh:m2,mat:mat2,info:hp,x:bp.x+1,y:bp.y+1,z:bp.z,time:0});
+  spawnLoot(ITEM_DEFS[wDrop],bp.x,bp.y+1,bp.z);
+  spawnLoot(ITEM_DEFS[0],bp.x+1,bp.y+1,bp.z);
   gs.score+=bossScore;gs.kills++;
   const wasMiniBoss=boss.def.miniBoss||false;const dDrop=boss.def.diamondDrop||0;
   sfxBossDie();showBonus((wasMiniBoss?'⚡ MINI BOSS DEAD! ':'💀 BOSS DEAD! ')+'+'+bossScore);

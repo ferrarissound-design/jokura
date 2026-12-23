@@ -133,7 +133,13 @@ loadSettings().then(()=>{updateSettingsUI();updateModeBtn();applyCoordsSetting()
 // ─── MODE SELECT (title screen): NEW GAME starts in the selected mode ───
 if(settings.gameMode!=='creative')settings.gameMode='survival';
 const $modeBtn=document.getElementById('modeBtn');
-function updateModeBtn(){if($modeBtn)$modeBtn.textContent=settings.gameMode==='creative'?'🎮 MODE: 🪄 CREATIVE':'🎮 MODE: ⚔ SURVIVAL';}
+function updateModeBtn(){
+  if(!$modeBtn)return;
+  const creative=settings.gameMode==='creative';
+  $modeBtn.textContent=creative?'クリエイティブ':'サバイバル';
+  $modeBtn.classList.toggle('creativeMode',creative);
+  $modeBtn.setAttribute('aria-label','モード切替　現在は'+$modeBtn.textContent);
+}
 function toggleModeSelect(){
   settings.gameMode=settings.gameMode==='creative'?'survival':'creative';
   saveSettings();updateModeBtn();

@@ -264,41 +264,70 @@ function doCraft(idx){
   closeCraftPanel();
 }
 
+// inventory.webp は 8×8 マスの図版。アイコンの表示に追加の WebGL は使わない。
+const itemSprites=`
+  grass stone sand wood brick torch slab stair
+  glass woolBlock hp score egg diamond crystal ironOre
+  ironIngot obsidian dragonCore judgmentCore ice cactus mushroom clay
+  juice chest bed furnace altar trophy fist sword
+  hammer bow magic ironSword diamondSword diamondBow diamondStaff diamondHammer
+  arrow fireArrow iceArrow armor0 armor1 armor2 armor3 dungeonKey
+  meat steak wheat seed wool bread stew map
+  railgun longinus worldEater
+`.trim().split(/\s+/);
+const recipeArt=[
+  null,'chest','bed','brick','hp','arrow','diamondSword','diamondBow','diamondStaff','trophy',
+  'diamondHammer','torch','slab','stair','armor0','armor1','armor2','seed','bread','altar',
+  'fireArrow','iceArrow','stew','juice','brick','furnace','ironSword','armor3','woolBlock',
+  'tnt','crustBomb','tsarBomba','longinus','railgun'
+];
+function itemIcon(kind){
+  const src={tnt:'assets/bombs/tnt.webp',prox:'assets/bombs/prox.webp',crustBomb:'assets/bombs/crust.webp',tsarBomba:'assets/bombs/tsar.webp'}[kind];
+  if(src)return '<img class="itemArt" src="'+src+'" alt="">';
+  const i=itemSprites.indexOf(kind);
+  if(i<0)return '';
+  return '<span aria-hidden="true" class="itemArt" style="background-position:'+(i%8*100/7)+'% '+(Math.floor(i/8)*100/7)+'%"></span>';
+}
+function addRecipeRow(r,action,done='',missing=''){
+  const el=document.createElement('button');
+  el.type='button';
+  el.className='citem'+(done?' done':missing?' locked':'');
+  el.disabled=!!(done||missing);
+  const kind=r.give?Object.keys(r.give)[0]:r.wi<0?recipeArt[-r.wi]:['','sword','hammer','bow','magic'][r.wi];
+  const label=document.createElement('span'),detail=document.createElement('small');
+  label.textContent=r.name.replace(/^\S+\s+/,'');
+  detail.textContent=done||r.desc+(missing?'　／　'+missing:'');
+  label.appendChild(detail);
+  el.innerHTML=itemIcon(kind);
+  el.appendChild(label);
+  if(!el.disabled)bindTapSafe(el,action);
+  $craftPanel.appendChild(el);
+}
+function craftedStatus(r){
+  if(r.wi>=0&&unlockedWeapons[r.wi])return '作成済み';
+  if(r.wi===-6&&hasDiamondSword||r.wi===-7&&hasDiamondBow||r.wi===-8&&hasDiamondStaff||
+    r.wi===-10&&hasDiamondHammer||r.wi===-26&&hasIronSword)return '作成済み';
+  if(r.wi===-26&&hasDiamondSword)return 'ダイヤの剣を所持';
+  if(r.wi===-9&&trophyCount>0)return '作成済み ×'+trophyCount;
+  if(r.armorTier!=null&&armor&&armor.tier===r.armorTier&&armor.dur>=ARMOR_DEFS[r.armorTier].maxDur)return '装備中';
+  return '';
+}
 function buildCraftPanel(){
-  $craftPanel.innerHTML='';
+  const scroll=$craftPanel.scrollTop;
+  $craftPanel.innerHTML='<div class="craftHeading">クラフト<button type="button" aria-label="クラフトを閉じる">×</button></div>';
+  bindTapSafe($craftPanel.querySelector('button'),closeCraftPanel);
   CRAFT_RECIPES.forEach((r,i)=>{
-    const el=document.createElement('div');
-    el.className='citem';
-    if(r.wi>=0&&unlockedWeapons[r.wi]){el.classList.add('done');el.textContent='✅ '+r.name;}
-    else if(r.wi===-6&&hasDiamondSword){el.classList.add('done');el.textContent='✅ '+r.name+' (作成済み)';}
-    else if(r.wi===-7&&hasDiamondBow){el.classList.add('done');el.textContent='✅ '+r.name+' (作成済み)';}
-    else if(r.wi===-8&&hasDiamondStaff){el.classList.add('done');el.textContent='✅ '+r.name+' (作成済み)';}
-    else if(r.wi===-10&&hasDiamondHammer){el.classList.add('done');el.textContent='✅ '+r.name+' (作成済み)';}
-    else if(r.wi===-26&&hasIronSword){el.classList.add('done');el.textContent='✅ '+r.name+' (作成済み)';}
-    else if(r.wi===-26&&hasDiamondSword){el.classList.add('done');el.textContent='✅ '+r.name+' (💎剣所持)';}
-    else if(r.wi===-9&&trophyCount>0){el.classList.add('done');el.textContent='✅ '+r.name+' (作成済み×'+trophyCount+')';}
-    else if(r.armorTier!=null&&armor&&armor.tier===r.armorTier&&armor.dur>=ARMOR_DEFS[r.armorTier].maxDur){el.classList.add('done');el.textContent='✅ '+r.name+' (装備中)';}
-    else if(r.req!=null&&!unlockedWeapons[r.req]){el.classList.add('locked');el.textContent='🔒 '+r.name+' ('+r.desc+') / 要:'+WEAPONS[r.req].name;}
-    else if(!canCraft(r)){el.classList.add('locked');const miss=getMissingMaterialsText(r);el.textContent='🔒 '+r.name+' ('+r.desc+') / 不足 '+miss;}
-    else{el.textContent='🔵 '+r.name+' ('+r.desc+')';bindTapSafe(el,()=>doCraft(i));}
-    $craftPanel.appendChild(el);
+    const done=craftedStatus(r);
+    let missing='';
+    if(r.req!=null&&!unlockedWeapons[r.req])missing='必要 '+WEAPONS[r.req].name;
+    else if(!done&&!canCraft(r))missing='不足 '+getMissingMaterialsText(r);
+    addRecipeRow(r,()=>doCraft(i),done,missing);
   });
-  // 🔥かまどの近くにいるときだけ精錬・調理メニューを追加
   if(_furnaceNearby()){
-    const hd=document.createElement('div');hd.className='citem header';hd.textContent='🔥 精錬（かまど）';$craftPanel.appendChild(hd);
-    SMELT_RECIPES.forEach((r,i)=>{
-      const el=document.createElement('div');el.className='citem';
-      if(canCraft(r)){el.textContent='🔵 '+r.name+' ('+r.desc+')';bindTapSafe(el,()=>doSmelt(i));}
-      else{el.classList.add('locked');el.textContent='🔒 '+r.name+' ('+r.desc+') / 不足 '+getMissingMaterialsText(r);}
-      $craftPanel.appendChild(el);
-    });
-    const chd=document.createElement('div');chd.className='citem header';chd.textContent='🍖 調理（かまど）';$craftPanel.appendChild(chd);
-    COOK_RECIPES.forEach((r,i)=>{
-      const el=document.createElement('div');el.className='citem';
-      if(canCook(r)){el.textContent='🔵 '+r.name+' ('+r.desc+')';bindTapSafe(el,()=>doCook(i));}
-      else{el.classList.add('locked');el.textContent='🔒 '+r.name+' ('+r.desc+') / 不足 '+getMissingFoodText(r);}
-      $craftPanel.appendChild(el);
-    });
+    const hd=document.createElement('div');hd.className='citem header';hd.textContent='精錬（かまど）';$craftPanel.appendChild(hd);
+    SMELT_RECIPES.forEach((r,i)=>addRecipeRow(r,()=>doSmelt(i),'',canCraft(r)?'':'不足 '+getMissingMaterialsText(r)));
+    const chd=document.createElement('div');chd.className='citem header';chd.textContent='調理（かまど）';$craftPanel.appendChild(chd);
+    COOK_RECIPES.forEach((r,i)=>addRecipeRow(r,()=>doCook(i),'',canCook(r)?'':'不足 '+getMissingFoodText(r)));
   }
   // ⚒強化台の近くにいるときだけ武器強化メニューを追加
   if(_enchTableNearby()){
@@ -317,6 +346,7 @@ function buildCraftPanel(){
       $craftPanel.appendChild(el);
     });
   }
+  $craftPanel.scrollTop=scroll;
 }
 function doSmelt(i){
   const r=SMELT_RECIPES[i];if(!r)return;
@@ -405,6 +435,8 @@ function bindTapSafe(el,fn){
       pointerId=null;if(!moved)run(e);
     });
     el.addEventListener('pointercancel',()=>{pointerId=null;moved=true;});
+    // キーボードからの click は pointerup を伴わない。
+    el.addEventListener('click',e=>{if(e.detail===0)run(e);});
   }else el.addEventListener('click',run);
 }
 
@@ -413,7 +445,7 @@ bindTapSafe($craftBtn,_onCraftBtnTap);
 if($invArrow)bindTapSafe($invArrow,()=>setArrowMode('normal'));
 if($invFireArrow)bindTapSafe($invFireArrow,()=>setArrowMode('fire'));
 if($invIceArrow)bindTapSafe($invIceArrow,()=>setArrowMode('ice'));
-document.addEventListener('pointerdown',(e)=>{if(!$craftPanel.classList.contains('open'))return;if(e.target.closest('#craftPanel')||e.target.id==='craftBtn'||e.target.id==='hmCraftBtn')return;closeCraftPanel();},{passive:true});
+document.addEventListener('pointerdown',(e)=>{if(!$craftPanel.classList.contains('open'))return;if(e.target.closest('#craftPanel')||e.target.closest('#craftBtn,#hmCraftBtn'))return;closeCraftPanel();},{passive:true});
 
 function resetInv(){
   inv.wood=0;inv.stone=0;inv.sand=0;inv.grass=0;inv.brick=0;inv.arrow=0;inv.fireArrow=0;inv.iceArrow=0;inv.diamond=0;inv.dragonCore=0;inv.torch=0;inv.slab=0;inv.stair=0;inv.seed=0;inv.wheat=0;inv.wool=0;
