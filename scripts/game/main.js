@@ -577,7 +577,7 @@ function tick(now){
   }
   updateTorchLights();
   updateBlockCursor();
-  if(_waterUniforms)_waterUniforms.uTime.value=now/1000;
+  updateLandscape(now);
   // hold-to-mine: auto-repeat attack at the weapon cadence (skip bow to spare arrows)
   if(attackHeld){const w=WEAPONS[weaponIdx];if(w.type!=='ranged'&&attackCD<=0)doAttack();}
   // cracks heal if you stop mining a block (Minecraft-style)

@@ -68,7 +68,7 @@ const _SKY_TONEMAP_GLSL = [
 //   night 0..1 星の見えやすさ / star 星の不透明度 / milky 天の川 / cloudT 雲色 / cloudOp 雲濃度
 const _SKY_KEYS = [
   // 深夜 (0:00)
-  {h:0.0,  zen:0x020611, mid:0x07152e, hor:0x172e50, glow:0x29466a, haze:0x1c3350, sun:0x2a4a74, fog:0x0a1424,
+  {h:0.0,  zen:0x0d0d36, mid:0x233375, hor:0x172e50, glow:0x29466a, haze:0x1c3350, sun:0x2a4a74, fog:0x0a1424,
    sunC:0x8aa6dc, sunI:0.06, hemC:0x22406a, hemI:0.15, night:1.0, star:1.0, milky:1.0, cloudT:0x1d2c48, cloudOp:0.5},
   // 深夜遅く (3:00)
   {h:3.0,  zen:0x020611, mid:0x081633, hor:0x162c4d, glow:0x274264, haze:0x1b3050, sun:0x2a4a74, fog:0x0a1626,
@@ -80,22 +80,22 @@ const _SKY_KEYS = [
   {h:6.75, zen:0x285c9e, mid:0x79b6d8, hor:0xffd2ad, glow:0xff9b73, haze:0xffcbb0, sun:0xffbc8c, fog:0xe7b79c,
    sunC:0xffc7a0, sunI:0.55, hemC:0xbcc9e2, hemI:0.55, night:0.18, star:0.05, milky:0.0, cloudT:0xffe0bd, cloudOp:0.6},
   // 朝 (8:45)
-  {h:8.75, zen:0x168bd8, mid:0x63c6ee, hor:0xdff8ff, glow:0xf0ffff, haze:0xdff6ff, sun:0xfff1d6, fog:0xd8f0ff,
-   sunC:0xfff3df, sunI:0.9,  hemC:0xcfe6ff, hemI:0.85, night:0.0, star:0.0, milky:0.0, cloudT:0xffffff, cloudOp:0.6},
+  {h:8.75, zen:0x1550ae, mid:0x41b3f6, hor:0xdff8ff, glow:0xf0ffff, haze:0xdff6ff, sun:0xfff1d6, fog:0xd8f0ff,
+   sunC:0xffe6bb, sunI:0.9,  hemC:0xcfe6ff, hemI:0.85, night:0.0, star:0.0, milky:0.0, cloudT:0xffffff, cloudOp:0.6},
   // 昼 (12:45) — 天頂は濃く鮮やかな青、地平線だけ白みのある水色（白霞を上まで広げない）
-  {h:12.75,zen:0x0477e8, mid:0x3db7ff, hor:0xcfeeff, glow:0xf5fbff, haze:0xcfeeff, sun:0xfff6e0, fog:0xcbecff,
+  {h:12.75,zen:0x174eb8, mid:0x32abf4, hor:0xcfeeff, glow:0xf5fbff, haze:0xcfeeff, sun:0xfff6e0, fog:0xcbecff,
    sunC:0xffffff, sunI:1.0,  hemC:0xbfdcff, hemI:0.95, night:0.0, star:0.0, milky:0.0, cloudT:0xffffff, cloudOp:0.6},
   // 午後 (16:00)
-  {h:16.0, zen:0x1f78cc, mid:0x5cb2e8, hor:0xd6ecf4, glow:0xffeccb, haze:0xdcedf2, sun:0xffe6b0, fog:0xd2ebf0,
-   sunC:0xffeccb, sunI:0.9,  hemC:0xcfe0f0, hemI:0.85, night:0.0, star:0.0, milky:0.0, cloudT:0xfff5e8, cloudOp:0.6},
+  {h:16.0, zen:0x284d9b, mid:0x62ace5, hor:0xd6ecf4, glow:0xffeccb, haze:0xdcedf2, sun:0xffe6b0, fog:0xd2ebf0,
+   sunC:0xffeccb, sunI:0.9,  hemC:0xcfe0f0, hemI:0.85, night:0.0, star:0.0, milky:0.0, cloudT:0xffcf95, cloudOp:0.6},
   // 夕焼け (18:15)
-  {h:18.25,zen:0x24549b, mid:0x9879b6, hor:0xff9c67, glow:0xffd36a, haze:0xe88f78, sun:0xffcf72, fog:0xdc7a5f,
-   sunC:0xffb066, sunI:0.5,  hemC:0x9c86c0, hemI:0.5,  night:0.25, star:0.05, milky:0.0, cloudT:0xffc98a, cloudOp:0.62},
+  {h:18.25,zen:0x372c80, mid:0xc25c9c, hor:0xff783f, glow:0xffb552, haze:0xe88f78, sun:0xffcf72, fog:0xdc7a5f,
+   sunC:0xff8d3b, sunI:0.85,  hemC:0x9c86c0, hemI:0.5,  night:0.25, star:0.05, milky:0.0, cloudT:0xff7647, cloudOp:0.62},
   // 薄明 (19:45)
   {h:19.75,zen:0x16264f, mid:0x4b4a7e, hor:0xb06f86, glow:0xdf896f, haze:0x6a5878, sun:0xd98a76, fog:0x39335a,
    sunC:0xb98fb0, sunI:0.18, hemC:0x55597f, hemI:0.3,  night:0.55, star:0.4, milky:0.12, cloudT:0x4a4468, cloudOp:0.55},
   // 夜 (22:00)
-  {h:22.0, zen:0x020611, mid:0x07152e, hor:0x172e50, glow:0x29466a, haze:0x22344f, sun:0x33507a, fog:0x0c1a2e,
+  {h:22.0, zen:0x0d0d36, mid:0x233375, hor:0x172e50, glow:0x29466a, haze:0x22344f, sun:0x33507a, fog:0x0c1a2e,
    sunC:0x8aa6dc, sunI:0.06, hemC:0x24406a, hemI:0.16, night:1.0, star:1.0, milky:0.85, cloudT:0x22314c, cloudOp:0.5}
 ];
 
@@ -160,7 +160,8 @@ class SkySystem {
       uZenith:{value:new THREE.Color()}, uMid:{value:new THREE.Color()}, uHorizon:{value:new THREE.Color()},
       uGlow:{value:new THREE.Color()}, uHaze:{value:new THREE.Color()}, uSunTint:{value:new THREE.Color()},
       uSunDir:{value:new THREE.Vector3(0,1,0)}, uSunHeight:{value:1.0}, uNight:{value:0.0}, uSat:{value:0.0},
-      uExposure:{value:this.renderer.toneMappingExposure||1.0}
+      uFogTint:{value:this.scene.fog.color}, uRidges:{value:_ridgeTexture()}, uAltitude:{value:0},
+      uExposure:{value:.92}
     };
     const vert = [
       'varying vec3 vDir;',
@@ -171,8 +172,9 @@ class SkySystem {
     ].join('\n');
     const frag = [
       'precision mediump float;',
-      'uniform vec3 uZenith,uMid,uHorizon,uGlow,uHaze,uSunTint,uSunDir;',
-      'uniform float uSunHeight,uNight,uSat,uExposure;',
+      'uniform vec3 uFogTint,uZenith,uMid,uHorizon,uGlow,uHaze,uSunTint,uSunDir;',
+      'uniform float uSunHeight,uNight,uSat,uExposure,uAltitude;',
+      'uniform sampler2D uRidges;',
       'varying vec3 vDir;',
       _SKY_TONEMAP_GLSL,
       'void main(){',
@@ -185,23 +187,33 @@ class SkySystem {
       '  vec3 glowC=skySrgb2lin(uGlow);',
       '  vec3 hazeC=skySrgb2lin(uHaze);',
       '  vec3 sunTint=skySrgb2lin(uSunTint);',
-      // 地平線帯を低い高度に絞り、中間〜天頂の青を早めに強く見せる（白霞が上まで広がらないように）
-      '  vec3 col=mix(horizon,mid,smoothstep(0.0,0.10,h));',
-      '  col=mix(col,zenith,smoothstep(0.06,0.42,h));',
-      '  float band=pow(1.0-h,7.0);',                 // 地平線発光帯（指数を上げて範囲を絞る）
-      '  col=mix(col,glowC,band*0.5);',
-      '  float sd=max(dot(dir,uSunDir),0.0);',        // 太陽方向の明るさ
-      '  float sunGlow=pow(sd,5.0)*clamp(uSunHeight+0.35,0.0,1.0);',
-      '  col+=sunTint*sunGlow*0.4;',
-      '  float horizonSun=pow(sd,2.0)*band;',         // 夕焼け方向へ色を偏らせる
-      '  col=mix(col,sunTint,horizonSun*0.4);',
-      '  float anti=max(-dot(normalize(vec3(dir.x,0.0,dir.z)),normalize(vec3(uSunDir.x,0.0,uSunDir.z))),0.0);',
-      '  col=mix(col,col*vec3(0.9,0.94,1.08),anti*band*0.35);', // 反対側は少し青く
-      '  col=mix(col,hazeC,band*0.18);',              // 地平線の霞（青を打ち消さない程度に弱める）
+      // 空のグラデーションと斜光。低い太陽の側だけを杏色に染める。
+      '  float sd=max(dot(dir,uSunDir),0.0);',
+      '  float twilight=(1.0-smoothstep(0.03,0.46,uSunHeight))*(1.0-uNight);',
+      '  float band=exp(-h*6.0);',
+      '  vec3 col=mix(horizon,mid,smoothstep(0.0,0.32,h));',
+      '  col=mix(col,zenith,smoothstep(0.19,0.8,h));',
+      '  col=mix(col,hazeC,band*0.24);',
+      '  col=mix(col,glowC,band*(0.1+sd*sd*0.22));',
+      '  col=mix(col,vec3(1.,.235,.10),twilight*pow(sd,3.)*exp(-h*2.4)*.88);',
+      '  col+=sunTint*(.16*pow(sd,8.)+.98*pow(sd,100.))*(1.-.8*uNight);',
+      // 霧の向こうに重なる稜線。地平線で霧に溶け、高所では下方に移動する。
+      '  float elevation=dir.y+uAltitude;',
+      '  if(elevation>0.0 && elevation<0.27){',
+      '    vec2 uv=vec2(atan(dir.z,dir.x)*0.15915494+.5,elevation/.27);',
+      '    vec4 ridge=texture2D(uRidges,uv);',
+      '    vec3 ink=mix(mid*.42,zenith*.28,.42)+vec3(.003,.006,.014);',
+      '    ink=mix(ink,horizon,ridge.r*.77);',
+      '    ink+=glowC*ridge.g*(.24+.49*sd);',
+      '    col=mix(col,ink,ridge.a*smoothstep(0.,.055,elevation)*(1.-.6*uSat));',
+      '  }',
+      // 地下の未描画領域から昼の空が白く透けないようにする。
+      '  col=mix(col,vec3(.005,.009,.019),smoothstep(.09,.42,-dir.y-uAltitude));',
       '  float g=dot(col,vec3(0.299,0.587,0.114));',
       '  col=mix(col,vec3(g),uSat);',                 // 天候による彩度低下
       '  col=skyAces(col,uExposure);',
       '  col=skyLin2srgb(col);',
+      '  col=mix(col,uFogTint,1.-smoothstep(.0,.067,max(elevation,-elevation-.09)));',
       '  gl_FragColor=vec4(col,1.0);',
       '}'
     ].join('\n');
@@ -321,7 +333,7 @@ class SkySystem {
         'void main(){',
         '  vC=color;',
         '  float tw=1.0-uTwinkle+uTwinkle*sin(uTime*1.6+aPhase*6.2831);',
-        '  vB=aBright*tw;',
+        '  vB=aBright*tw*smoothstep(.09,.24,(mat3(modelMatrix)*position).y/104.);',
         '  gl_PointSize=aSize;',
         '  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);',
         '}'
@@ -331,7 +343,7 @@ class SkySystem {
         'uniform float uOpacity;varying float vB;varying vec3 vC;',
         'void main(){',
         '  float r=length(gl_PointCoord-0.5);',
-        '  float a=smoothstep(0.5,0.0,r);',
+        '  float a=1.-smoothstep(0.0,0.5,r);',
         '  gl_FragColor=vec4(vC,a*vB*uOpacity);',
         '}'
       ].join('\n')
@@ -379,9 +391,9 @@ class SkySystem {
     if(!this._sharedCloudTex) this._sharedCloudTex = _cloudTextures(this.q.cloudTex);
     const mk = (n,cfg)=>this._makeCloudLayer(n,cfg);
     this._cloudLayers = [
-      mk(this.q.big, {yMin:38,yMax:54, rMin:35, rMax:150, sMin:18,sMax:36, hMul:0.6, speed:1.4, op:0.9}),
-      mk(this.q.mid, {yMin:52,yMax:70, rMin:60, rMax:160, sMin:11,sMax:22, hMul:0.62,speed:2.1, op:0.72}),
-      mk(this.q.far, {yMin:30,yMax:44, rMin:120,rMax:178, sMin:9, sMax:17, hMul:0.6, speed:0.7, op:0.5})
+      mk(this.q.big, {yMin:23,yMax:40, rMin:56, rMax:103, sMin:35,sMax:60, hMul:0.42, speed:1.4, op:0.9}),
+      mk(this.q.mid, {yMin:44,yMax:59, rMin:40, rMax:92, sMin:26,sMax:52, hMul:0.42,speed:2.1, op:0.72}),
+      mk(this.q.far, {yMin:16,yMax:24, rMin:90,rMax:108, sMin:24, sMax:48, hMul:0.27, speed:0.7, op:0.5})
     ];
   }
   _makeCloudLayer(count, cfg){
@@ -393,7 +405,7 @@ class SkySystem {
       const sp = new THREE.Sprite(mats[vi]);
       const w = cfg.sMin + Math.random()*(cfg.sMax-cfg.sMin);
       sp.scale.set(w, w*cfg.hMul*(0.75+Math.random()*0.5), 1);
-      const ang = Math.random()*Math.PI*2, rad = cfg.rMin + Math.random()*(cfg.rMax-cfg.rMin);
+      const ang = (i+Math.random()*.55)*Math.PI*2/count, rad = cfg.rMin + Math.random()*(cfg.rMax-cfg.rMin);
       sp.position.set(Math.cos(ang)*rad, cfg.yMin + Math.random()*(cfg.yMax-cfg.yMin), Math.sin(ang)*rad);
       sp.renderOrder = -1;
       this._cloudRoot.add(sp);
@@ -498,6 +510,7 @@ class SkySystem {
     u.uSunDir.value.set(d.x/dl, d.y/dl, d.z/dl);
     u.uSunHeight.value = Math.max(0, d.y/dl);
     u.uNight.value = this.pal.night;
+    u.uAltitude.value = Math.min(.65,Math.max(0,P.y-1)/(DRAW_R*CHUNK));
     u.uSat.value = Math.min(0.85, sat + weatherDim*0.4);
     if(weatherDim>0.01){ // 雷雨などで空全体を少し暗く
       u.uZenith.value.multiplyScalar(1-weatherDim*0.4);
@@ -512,9 +525,10 @@ class SkySystem {
     sunI *= (1 - weatherDim*0.85);
     hemI = Math.max(0.1, hemI*(1 - weatherDim*0.5));
     this.sun.color.copy(this.pal.sunC);
-    this.sun.intensity = Math.max(0.02, sunI);
+    this.sun.intensity = Math.max(0.02, sunI*1.25);
     this.hemLight.color.copy(this.pal.hemC);
-    this.hemLight.intensity = hemI;
+    this.hemLight.color.lerp(_SKY_FILL,.32);
+    this.hemLight.intensity = hemI*1.05+.17*this.pal.night;
 
     // バイオーム上書き（火山=赤 / 雪原=淡く冷たく）
     if(o.inVolcano){ this._volcanoOverride(); }
@@ -579,7 +593,7 @@ class SkySystem {
       const lowSun = 1 - Math.min(1, sunDir.y/0.35); // 低いほど橙
       this.sunSprite.material.color.setRGB(1, 1-lowSun*0.2, 1-lowSun*0.42);
       this.sunSprite.material.opacity = 0.95*(1-cloudy*0.6);
-      const sc = 12 + lowSun*4;
+      const sc = 10 + lowSun*2;
       this.sunSprite.scale.set(sc, sc, 1);
     }
     if(sunGlowOn){ this.sunGlow.material.opacity = (0.4 + (1-Math.min(1,sunDir.y/0.5))*0.3)*(1-cloudy*0.7); }
@@ -605,7 +619,7 @@ class SkySystem {
 
     // 星: 夜に向けて濃くなり、曇天/雨で薄れる。ピボットを日周でゆっくり回す。
     const dayTv = (t + 0.1) % 1;
-    this._starPivot.rotation.z = -dayTv * Math.PI * 0.5;
+    this._starPivot.rotation.y = -dayTv * Math.PI * 0.5;
     const twAmt = this.q.twinkle;
     this._twk += dt * 1.6;
     if(this._starUniforms){
@@ -620,7 +634,7 @@ class SkySystem {
     // 天の川（夜のみ・月が明るいと薄く）
     if(this._milkyMats && this._milkyMats.length){
       const moonBright = (!isDayNow && moonUp) ? (o.fullMoon?0.7:0.4) : 0;
-      const mop = this.q.milky * this.pal.milky * (1 - cloudy) * (1 - moonBright) * 0.16;
+      const mop = this.q.milky * this.pal.milky * (1 - cloudy) * (1 - moonBright) * 0.32;
       for(const m of this._milkyMats) m.opacity = Math.max(0, mop);
     }
 
@@ -631,7 +645,7 @@ class SkySystem {
       let opMul = 1, darken = 0;
       if(o.weather===1){ opMul = 1.35; darken = 0.18; }
       else if(o.weather===2){ opMul = 1.5; darken = 0.32; }
-      const lightBoost = 1 + lightning*0.35;
+      const lightBoost = 1.25 + lightning*0.35;
       const RANGE = this.CLOUD_RANGE;
       for(const layer of this._cloudLayers){
         this._tmp.copy(tint).multiplyScalar((1-darken)*lightBoost);
@@ -662,6 +676,7 @@ class SkySystem {
       this._moonCanvas.width = this._moonCanvas.height = this.q.moonTex;
       const a = this._moonAge; this._moonAge = -1; this._drawMoon(a<0?4:a);
     }
+    if(this._sharedCloudTex)for(const t of this._sharedCloudTex)t.dispose();
     this._sharedCloudTex = null; // 解像度差し替え
     this._buildStars();
     this._buildMilkyWay();
@@ -690,6 +705,7 @@ class SkySystem {
   dispose(){
     this._disposeClouds(); this._disposeStars(); this._disposeMilky();
     const rm = (o)=>{ if(!o)return; if(o.parent)o.parent.remove(o); if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } };
+    this._domeUniforms.uRidges.value.dispose();
     rm(this._dome); rm(this.sunSprite); rm(this.sunGlow); rm(this.moonSprite); rm(this.moonGlow); rm(this._shootLine);
     if(this._sunCoreTex)this._sunCoreTex.dispose(); if(this._sunGlowTex)this._sunGlowTex.dispose();
     if(this._moonTex)this._moonTex.dispose(); if(this._moonGlowTex)this._moonGlowTex.dispose();
@@ -701,6 +717,7 @@ class SkySystem {
 }
 
 // ═══ パレット補助（アロケーション削減のため Color を使い回す）═══
+const _SKY_FILL = new THREE.Color(0x87baff);
 const _GREY = new THREE.Color(0.5,0.5,0.5);
 function _makePal(){
   return {
@@ -784,35 +801,61 @@ function _hexA(hex, a){
 }
 // 積雲テクスチャ: 複数の円/楕円を重ね、上部は明るく下部は青灰、外周は透明フェード。
 // 変化を出すため複数種類を生成する。透明部分に黒縁が出ないよう色付きで描いて alpha を落とす。
-function _cloudTextures(res){
-  const N=3, texs=[];
-  for(let v=0; v<N; v++){
-    const S=res, c=document.createElement('canvas'); c.width=S; c.height=Math.floor(S*0.68); const H=c.height; const x=c.getContext('2d');
-    const rng=_skyRng(1000+v*97);
-    const blobs=6+Math.floor(rng()*5);
-    x.clearRect(0,0,S,H);
-    for(let i=0;i<blobs;i++){
-      const bx = S*(0.2+rng()*0.6);
-      const by = H*(0.35+rng()*0.4);
-      const rr = S*(0.12+rng()*0.16);
-      const g=x.createRadialGradient(bx,by-rr*0.3,rr*0.15,bx,by,rr);
-      // 上部明るい白 / 下面 青灰。by が上なら明るめに。
-      const topBias = 1 - by/H;
-      const topCol = 'rgba(255,255,255,'+(0.9).toFixed(2)+')';
-      const botCol = 'rgba('+Math.floor(150+topBias*40)+','+Math.floor(165+topBias*40)+','+Math.floor(190+topBias*30)+',0.0)';
-      g.addColorStop(0, topCol);
-      g.addColorStop(0.6, 'rgba('+Math.floor(210+topBias*30)+','+Math.floor(220+topBias*25)+',235,0.55)');
-      g.addColorStop(1, botCol);
-      x.fillStyle=g; x.beginPath(); x.ellipse(bx,by,rr,rr*(0.6+rng()*0.3),rng()*Math.PI,0,Math.PI*2); x.fill();
+// RGB に山肌の明度と雪のハイライト、αにかすみの濃さを焼き込む。
+// 1周を整数周期にして東西の継ぎ目を閉じる。
+function _ridgeTexture(){
+  const W=2048,H=96,c=document.createElement('canvas');
+  c.width=W;c.height=H;
+  const ctx=c.getContext('2d'),r=_skyRng(917);
+  for(let i=0;i<W;i++){
+    const a=i*2*Math.PI/W;
+    const ridge=(n,phase)=>1-Math.abs(Math.sin(a*n+phase));
+    const peak=Math.floor(16+ridge(5,1)*28+ridge(16,2)*20+ridge(49,0)*9+r()*3);
+    const snow=Math.floor(45+5*Math.sin(a*39)+5*Math.sin(a*91)+r()*7);
+    const layer=(h,color)=>{
+      ctx.fillStyle=color;
+      ctx.fillRect(i,H-h,1,h);
+    };
+    layer(peak,'rgba(128,0,0,.55)');
+    if(peak>snow){
+      ctx.fillStyle='rgba(218,190,0,.92)';
+      ctx.fillRect(i,H-peak,1,peak-snow);
     }
-    // 下面をわずかに青灰へ（陰影）
-    const shade=x.createLinearGradient(0,H*0.45,0,H);
-    shade.addColorStop(0,'rgba(120,140,170,0)');
-    shade.addColorStop(1,'rgba(110,130,165,0.18)');
-    x.globalCompositeOperation='source-atop';
-    x.fillStyle=shade; x.fillRect(0,0,S,H);
-    x.globalCompositeOperation='source-over';
-    const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; texs.push(t);
+    layer(Math.floor(14+ridge(8,2)*21+ridge(33,4)*11+r()*3),'rgba(72,0,0,.61)');
+    layer(Math.floor(5+ridge(6,3)*15+ridge(27,3)*6+r()*4),'rgba(22,0,0,.8)');
+  }
+  const tex=new THREE.CanvasTexture(c);
+  tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearFilter;
+  tex.generateMipmaps=false;
+  return tex;
+}
+
+// ピクセル単位で描く積雲。光の縁、ふくらみ、青紫の底を描き分ける。
+function _cloudTextures(res){
+  const texs=[];
+  for(let v=0;v<4;v++){
+    const W=res,H=Math.floor(W*.42),c=document.createElement('canvas');
+    c.width=W;c.height=H;
+    const x=c.getContext('2d'),rng=_skyRng(1000+v*97);
+    const puff=(cx,cy,rx,ry,shade)=>{
+      for(let row=0;row<H;row++){
+        const t=(row/H-cy)/ry;
+        if(Math.abs(t)>=1)continue;
+        const w=Math.round(W*rx*Math.sqrt(1-t*t));
+        x.fillStyle=t<-.72?'#fffdf3':t<-.15?'#f4faff':t<.42?shade:'#9baed4';
+        x.fillRect(Math.floor(cx*W)-w,row,w*2,1);
+      }
+    };
+    for(let i=0;i<12;i++){
+      const u=.14+.72*rng(),h=.12+.28*(1-Math.abs(u-.5)*2)*rng();
+      puff(u,.78-h,.07+.06*rng(),h,'#d7eaff');
+    }
+    for(let i=0;i<8;i++)puff(.13+i*.1,.68+rng()*.06,.08+rng()*.045,.09+.13*rng(),'#c0d5f6');
+    x.fillStyle='#c5daf3';
+    x.fillRect(.05*W|0,.83*H|0,.84*W|0,2);
+    x.fillRect(.22*W|0,.94*H|0,.36*W|0,1);
+    const t=new THREE.CanvasTexture(c);
+    t.encoding=THREE.sRGBEncoding;t.magFilter=THREE.NearestFilter;texs.push(t);
   }
   return texs;
 }
