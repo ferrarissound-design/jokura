@@ -110,7 +110,7 @@ function _colossusBuild(){
   // 装飾は破壊対象の子にまとめ、胸板の開放・腕の落下・頭部の破損に追従させる。
   const armor=0x42355a,edge=0xa87b58,obsidian=0x1d172c;
   function relief(parent,draw){
-    const mesh=EnemyArt.paint(parent,draw);
+    const mesh=VoxelArt.paint(parent,draw);
     mesh.material.fog=false;
     mesh.frustumCulled=false;
   }

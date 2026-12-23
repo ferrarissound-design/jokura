@@ -235,11 +235,8 @@ function doAttack(e){
   if(w.type==='staff'){fireStaff();return;}
   if(w.type==='ranged'){
     // 装填中の矢種を消費（切れていたら他の種類へフォールバック）
-    let mode=arrowMode;
+    const mode=loadedArrowMode();
     if(!isCreative()){
-      if(mode==='fire'&&inv.fireArrow<=0)mode='normal';
-      if(mode==='ice'&&inv.iceArrow<=0)mode='normal';
-      if(mode==='normal'&&inv.arrow<=0)mode=inv.fireArrow>0?'fire':'ice';
       inv[mode==='fire'?'fireArrow':mode==='ice'?'iceArrow':'arrow']--;updateInvHUD();
     }
     const dm=wDmg(w)+(mode==='fire'?1:0);
