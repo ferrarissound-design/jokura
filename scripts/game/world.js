@@ -15,19 +15,11 @@ renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFShadowMap;rend
 // This keeps snow/sand readable without turning grass and the held item neon.
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=.78;
+renderer.toneMappingExposure=.89;
 let SHADOWS_ON=false;
-// ─── 距離フォグ（空気遠近法）の調律パラメータ ───
-// 地表のフォグ near/far は毎フレーム DRAW_R*CHUNK（＝描画半径・ワールド単位）に
-// 下記の倍率を掛けて決める（main.js の tick 内）。THREE.Fog は線形＋smoothstep で、
-// depth>=far のピクセルは完全にフォグ色（＝空色）へ飽和する。旧値では far が描画縁
-// (0.98) にほぼ一致し、ロード済みチャンクの外周がまるごと空色に溶けて「遠景が半透明の
-// 板」に見えていた。far を 1.0（描画縁）より外へ置くことで、最遠でもシルエットと地表色
-// を ~2 割残し、空気遠近法らしい馴染みに変える。色は sky.js が地平線色へ同期させたまま
-// なので、地平線と空の境界は従来どおりシームレス。組み込みフォグのみで完結し、マテリアル
-// 透明度もシェーダも増やさないため、スマホでも追加負荷はゼロ。
-const FOG_START_MULTIPLIER=0.76; // 旧 0.70：近～中景をより長くクリアに保つ（フォグ開始を少し遠く）
-const FOG_END_MULTIPLIER=1.10;   // 旧 0.98：描画縁を越えて薄まりを緩め、遠景を消さず残す
+// 近景はくっきり残し、中景から地平線色に滑らかに溶かす。
+const FOG_START_MULTIPLIER=.16;
+const FOG_END_MULTIPLIER=.98;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b0f17,20,60);
 const camera=new THREE.PerspectiveCamera(72,1,.05,130);
 function resize(){
@@ -39,7 +31,7 @@ function resize(){
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>{setTimeout(resize,100);setTimeout(resize,300);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
 resize();setTimeout(resize,50);setTimeout(resize,300);setTimeout(resize,800);
-const hemLight=new THREE.HemisphereLight(0xbfdcff,0x1a1f2a,.9);scene.add(hemLight);
+const hemLight=new THREE.HemisphereLight(0xbfdcff,0x554969,.9);scene.add(hemLight);
 const sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(10,18,8);scene.add(sun);
 scene.add(sun.target);
 const SHADOW_R=20;
@@ -207,7 +199,7 @@ const boxGeo=new THREE.BoxGeometry(1,1,1);
 // faces are emitted, per-corner vertex AO (classic side1/side2/corner rule)
 // and the directional face shading are baked into vertex colors, and faces
 // are grouped by material so a chunk renders in a handful of draw calls
-// instead of one per block. Water and torches stay as individual meshes
+// instead of one per block. Glass, TNT and torches stay as individual meshes
 // (custom geometry/shader). Editing a block rebuilds only the touched chunks.
 const AO_LEVEL=[1,.76,.58,.45];
 boxGeo.computeBoundingSphere();boxGeo.computeBoundingBox();
@@ -270,10 +262,18 @@ function _emitSubBox(buckets,bm,x,y,z,e,skipBottom){
 }
 function buildChunkMesh(rec){
   const buckets=new Map();
+  const water={pos:[],nrm:[],uv:[],col:[],idx:[]};
   for(const k of rec.keys){
     const v=voxels[k];if(!v)continue;
-    const ti=v.ti;if(ti===WATER_BLOCK||ti===TORCH_BLOCK||ti===GLASS_BLOCK||ti===TNT_BLOCK||ti===DIVINE_GLASS)continue;
+    const ti=v.ti;if(ti===TORCH_BLOCK||ti===GLASS_BLOCK||ti===TNT_BLOCK||ti===DIVINE_GLASS)continue;
     const p=k.split('|');const x=+p[0],y=+p[1],z=+p[2];
+    if(ti===WATER_BLOCK){emitWater(water,x,y,z);continue;}
+    const leaf=ti===LEAF_BLOCK;
+    if(!rec.under&&y>=0&&!v.playerPlaced&&(ti===0||ti===5||leaf)&&
+       currentDimension!=='endZone'&&!voxels[vKey(x,y+1,z)]){
+      emitMeadow(buckets,x,y,z,leaf);
+    }
+    const variation=leaf?.76+.40*rand3(x,y,z,935):1;
     const bm=blockMats[ti];
     if(isPartial(ti)){
       const boxes=shapeBoxes(ti,v.meta||0);
@@ -299,8 +299,9 @@ function buildChunkMesh(rec){
         const s1=_aoOccluder(x+A[0][0],y+A[0][1],z+A[0][2]);
         const s2=_aoOccluder(x+A[1][0],y+A[1][1],z+A[1][2]);
         const cc=_aoOccluder(x+A[2][0],y+A[2][1],z+A[2][2]);
-        const sh=fd.shade*AO_LEVEL[(s1&&s2)?3:s1+s2+cc];
+        const sh=fd.shade*variation*AO_LEVEL[(s1&&s2)?3:s1+s2+cc];
         if(tint)b.col.push(sh*tint[0],sh*tint[1],sh*tint[2]);
+        else if(leaf)b.col.push(sh*(.5+.64*c[1]),sh,sh*(1.26-.48*c[1]));
         else b.col.push(sh,sh,sh);
       }
       b.idx.push(vi,vi+1,vi+2,vi,vi+2,vi+3);
@@ -325,9 +326,10 @@ function buildChunkMesh(rec){
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));
   geo.setIndex(new THREE.BufferAttribute(idx,1));
   geo.computeBoundingSphere();geo.computeBoundingBox();
-  rec.solidMesh.geometry.dispose();
+  disposeChunkGeometry(rec);
   rec.solidMesh.geometry=geo;
   rec.solidMesh.material=mats;
+  attachWater(rec,water);
   rec.built=true;
 }
 // chunk record owning given world coordinates (may be null if not generated)
@@ -367,9 +369,9 @@ function _texCtx(){const c=document.createElement('canvas');c.width=c.height=TEX
 function _mkTex(c){
   // fake ambient occlusion: darken the outer pixels so each block reads as its own cube
   const x=c.getContext('2d'),s=TEX_SIZE;
-  x.fillStyle='rgba(0,0,0,.16)';x.fillRect(0,0,s,1);x.fillRect(0,s-1,s,1);x.fillRect(0,1,1,s-2);x.fillRect(s-1,1,1,s-2);
-  x.fillStyle='rgba(0,0,0,.07)';x.fillRect(1,1,s-2,1);x.fillRect(1,s-2,s-2,1);x.fillRect(1,2,1,s-4);x.fillRect(s-2,2,1,s-4);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapNearestFilter;return t;
+  x.fillStyle='rgba(0,0,0,.054)';x.fillRect(0,0,s,1);x.fillRect(0,s-1,s,1);x.fillRect(0,1,1,s-2);x.fillRect(s-1,1,1,s-2);
+  x.fillStyle='rgba(0,0,0,.025)';x.fillRect(1,1,s-2,1);x.fillRect(1,s-2,s-2,1);x.fillRect(1,2,1,s-4);x.fillRect(s-2,2,1,s-4);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;return t;
 }
 function _rng(seed){let s=seed>>>0||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 // speckled solid block (stone, sand, dirt, snow…)
@@ -488,22 +490,27 @@ function coreTex(base,glowCol,seed){
   return _mkTex(c);
 }
 // vertexColors picks up the face shading baked into boxGeo
-function smat(map,extra){return new THREE.MeshStandardMaterial(Object.assign({map,roughness:.9,metalness:.05,vertexColors:true},extra||{}));}
+function smat(map,extra){
+  const mat=new THREE.MeshStandardMaterial(Object.assign({map,roughness:.9,metalness:.05,vertexColors:true},extra||{}));
+  mat.onBeforeCompile=compileLandscape;
+  return mat;
+}
+const meadowMaterial=makeMeadowMaterial();
 const _T={
-  grassTop:naturalTex(0x668f3f,11,.11,7), grassSide:grassSideTex(0x668f3f,0x765333,12), dirt:naturalTex(0x765333,13,.13,10),
-  forestTop:naturalTex(0x477d3c,14,.11,8), forestSide:grassSideTex(0x477d3c,0x58462c,15),
+  grassTop:naturalTex(0x74a349,11,.11,7), grassSide:grassSideTex(0x74a349,0x905e43,12), dirt:naturalTex(0x905e43,13,.13,10),
+  forestTop:naturalTex(0x459559,14,.11,8), forestSide:grassSideTex(0x459559,0x58462c,15),
   // neutral (near-white) grass-top used in-world: the actual green comes from
   // the per-column biome tint baked into vertex color, so it can blend
   grassTopNeutral:naturalTex(0xffffff,1101,.1,7),
-  stone:naturalTex(0x85888b,21,.11,11), sand:naturalTex(0xd4bf79,22,.075,7),
-  logSide:logSideTex(0x6b4a2f,23), logTop:logTopTex(0x9a7a4f,24), brick:brickTex(0xc05a4a,25),
-  greyStone:naturalTex(0x747d82,26,.12,10), volcano:naturalTex(0x1a0a00,27,.32,9), snow:naturalTex(0xe6edf2,28,.04,5),
+  stone:naturalTex(0x92909c,21,.08,11), sand:naturalTex(0xf0c178,22,.065,7),
+  logSide:logSideTex(0x865232,23), logTop:logTopTex(0x9a7a4f,24), brick:brickTex(0xc05a4a,25),
+  greyStone:naturalTex(0x747d82,26,.12,10), volcano:naturalTex(0x453c4b,27,.14,10), snow:naturalTex(0xe6edf2,28,.04,5),
   caveDirt:naturalTex(0x62432b,29,.13,10), coal:oreTex(0x85888b,0x1a1a1a,30), deepStone:naturalTex(0x30343b,31,.14,10),
-  iron:oreTex(0x8a8f98,0xcaa472,32), diamond:oreTex(0x7fb6c8,0x3fe0ff,33), lava:noisyTex(0xff4500,34,.22),
+  iron:oreTex(0x8a8f98,0xcaa472,32), diamond:oreTex(0x7fb6c8,0x3fe0ff,33), lava:magmaTex(),
   ice:noisyTex(0xbfe6ff,61,.07), obsidian:noisyTex(0x1b0b2e,62,.35), crystal:oreTex(0x8a8f98,0xcc66ff,63),
   cactus:noisyTex(0x2e9e4f,64,.16), mushroom:oreTex(0xd0483e,0xffe9d0,65), clay:noisyTex(0xb0a08c,66,.1),
   woolBlk:noisyTex(0xf4f4ec,71,.05),
-  leaf:naturalTex(0x477a3c,72,.15,11),
+  leaf:canopyTex(),
   tntSide:tntSideTex(),tntTop:tntTopTex(),
   judgmentStone:crackedTex(0x232228,0xd8e8ff,81),
   divineGlass:noisyTex(0xdcefff,82,.06),
@@ -524,10 +531,10 @@ const blockMats=BLOCK_COLORS.map((c,i)=>{
     case 4: return smat(_T.brick);
     case 5: {const s=smat(_T.forestSide);return[s,s,_grassTopMat,smat(_T.dirt),s,s];}
     case 6: return smat(_T.greyStone);
-    case 7: return smat(_T.volcano,{roughness:.3,metalness:.4,emissive:0x330000,emissiveIntensity:.3});
-    case LAVA_BLOCK: return smat(_T.lava,{roughness:.8,emissive:0xff2200,emissiveIntensity:1.2,vertexColors:false}); // glows evenly, no face shading
+    case 7: return smat(_T.volcano,{roughness:.3,metalness:.4,emissive:0x260c18,emissiveIntensity:.11});
+    case LAVA_BLOCK: return smat(_T.lava,{roughness:.8,emissiveMap:_T.lava,emissive:0xffcd95,emissiveIntensity:2.1,vertexColors:false}); // glows evenly, no face shading
     case SNOW_BLOCK: return smat(_T.snow,{roughness:.3,metalness:.1,emissive:0x8899bb,emissiveIntensity:.08});
-    case WATER_BLOCK: return new THREE.MeshStandardMaterial({color:0x2f79ad,roughness:.16,metalness:.05,transparent:true,opacity:.66,depthWrite:false,emissive:0x062c48,emissiveIntensity:.08,vertexColors:true});
+    case WATER_BLOCK: return new THREE.MeshStandardMaterial({color:0x05779a,roughness:.39,metalness:.05,transparent:true,opacity:.66,depthWrite:false,emissive:0x062c48,emissiveIntensity:.08,vertexColors:true});
     case CAVE_DIRT: return smat(_T.caveDirt);
     case COAL_ORE: return smat(_T.coal,{roughness:.95,metalness:.05,emissive:0x111111,emissiveIntensity:.05});
     case DEEP_STONE: return smat(_T.deepStone,{roughness:.8,metalness:.15,emissive:0x0a0d1a,emissiveIntensity:.1});
@@ -563,41 +570,15 @@ function applyShadowSetting(){
   scene.traverse(o=>{if(o.isMesh){if(Array.isArray(o.material))o.material.forEach(bump);else bump(o.material);}});
 }
 applyShadowSetting();
-// ─── WATER: recessed surface + shader waves ───
-// Water blocks use a shorter box (top at 14/16 like Minecraft) so the surface
-// sits below the neighbouring land, and the top vertices bob on a world-space
-// sine field injected into the shared material — adjacent water blocks form
-// one continuous wave with zero per-frame JS cost.
-const waterGeo=new THREE.BoxGeometry(1,.875,1);
-waterGeo.translate(0,-.0625,0); // top at +0.375 (block-top −0.125), bottom flush
-waterGeo.setAttribute('color',boxGeo.getAttribute('color')); // reuse face shading
-waterGeo.computeBoundingSphere();waterGeo.computeBoundingBox();
 // slim torch post that rests on the cell floor (non-solid, glows + casts light)
 const torchGeo=new THREE.BoxGeometry(.16,.62,.16);torchGeo.translate(0,-.19,0);
 torchGeo.computeBoundingSphere();torchGeo.computeBoundingBox();
-// 🪟 ガラス: 半透明なので水と同じく個別メッシュで描画する（マージメッシュに入れると
+// 🪟 ガラス: 半透明なので個別メッシュで描画する（マージメッシュに入れると
 // 透過と面カリングが破綻するため）。当たり判定は通常ブロックと同じで固体。
 const glassGeo=new THREE.BoxGeometry(1,1,1);
 glassGeo.setAttribute('color',boxGeo.getAttribute('color')); // reuse face shading (same 24-vert layout)
 glassGeo.computeBoundingSphere();glassGeo.computeBoundingBox();
-let _waterUniforms=null;
-blockMats[WATER_BLOCK].onBeforeCompile=(sh)=>{
-  sh.uniforms.uTime={value:0};
-  _waterUniforms=sh.uniforms;
-  sh.vertexShader='uniform float uTime;\nvarying vec3 vJkWaterPos;\n'+sh.vertexShader.replace(
-    '#include <begin_vertex>',
-    ['#include <begin_vertex>',
-     'vec4 jkW=modelMatrix*vec4(position,1.0);',
-     'vJkWaterPos=jkW.xyz;',
-     'if(position.y>0.3){transformed.y+=sin(jkW.x*1.9+uTime*1.8)*.05+cos(jkW.z*1.6+uTime*2.2)*.04;}'
-    ].join('\n'));
-  sh.fragmentShader='uniform float uTime;\nvarying vec3 vJkWaterPos;\n'+sh.fragmentShader.replace(
-    '#include <output_fragment>',
-    ['#include <output_fragment>',
-     'float jkRipple=sin(vJkWaterPos.x*2.6+uTime*1.3)*cos(vJkWaterPos.z*2.2-uTime*1.1);',
-     'gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(0.28,0.62,0.82),0.07+jkRipple*0.025);'
-    ].join('\n'));
-};
+blockMats[WATER_BLOCK].onBeforeCompile=compileWater;
 // give the hotbar swatches the matching pixel-art look
 (function(){
   const swatch=[_T.grassTop,_T.stone,_T.sand,_T.logSide,_T.brick];
@@ -699,7 +680,7 @@ function updateBiomeAtmosphere(biome){
 // and get their green from this per-column tint instead, so the color fades
 // smoothly across a biome border rather than snapping at the tile edge.
 function _linearGrassTint(hex){const c=new THREE.Color(hex).convertSRGBToLinear();return[c.r,c.g,c.b];}
-const PLAINS_GRASS_RGB=_linearGrassTint(0x689443),FOREST_GRASS_RGB=_linearGrassTint(0x487d3e),SWAMP_GRASS_RGB=_linearGrassTint(0x5f7040),MUSHROOM_GRASS_RGB=_linearGrassTint(0x8a5aa0);
+const PLAINS_GRASS_RGB=_linearGrassTint(0x74a349),FOREST_GRASS_RGB=_linearGrassTint(0x459559),SWAMP_GRASS_RGB=_linearGrassTint(0x5f7040),MUSHROOM_GRASS_RGB=_linearGrassTint(0x8a5aa0);
 function computeGrassTint(wx,wz,biomeAt){
   biomeAt=biomeAt||getBiome;
   let r=0,g=0,b=0,n=0;
@@ -707,7 +688,9 @@ function computeGrassTint(wx,wz,biomeAt){
     const bb=biomeAt(wx+dx,wz+dz);const c=bb===BIOMES.FOREST?FOREST_GRASS_RGB:bb===BIOMES.SWAMP?SWAMP_GRASS_RGB:bb===BIOMES.MUSHROOM_ISLAND?MUSHROOM_GRASS_RGB:PLAINS_GRASS_RGB;
     r+=c[0];g+=c[1];b+=c[2];n++;
   }
-  return[r/n,g/n,b/n];
+  // 同じ草原の中でも、緩やかな黄緑〜青緑の斑をつくる。
+  const warmth=noise(wx*.084,wz*.084)+.23*noise(wx*.32,wz*.32);
+  return[r/n*(1+warmth*.82),g/n*(1+warmth*.24),b/n*(1-warmth*.63)];
 }
 // ─── 高さ生成（バイオーム境界ブレンド） ───
 // 以前はバイオームごとに振幅/底上げを離散的に切り替えていたため、山岳・火山と
@@ -753,7 +736,7 @@ function surfaceHeightAt(wx,wz){
   return top;
 }
 
-// Registers a voxel. Cube blocks live in the merged chunk mesh; only water
+// Registers a voxel. Cube blocks live in the merged chunk mesh; only glass, TNT
 // and torches get an individual mesh (custom geometry / shader).
 // Returns the voxel key (generation collects the keys into its chunk record).
 function addBlock(x,y,z,ti,addToScene,playerPlaced,meta){
@@ -762,8 +745,8 @@ function addBlock(x,y,z,ti,addToScene,playerPlaced,meta){
   // live placement (player build / world-edit replay): world-gen sets tint
   // itself via tintAt() for its own blend-cache reuse, this covers the rest
   if(addToScene&&(ti===0||ti===5))v.tint=computeGrassTint(x,z);
-  if(ti===WATER_BLOCK||ti===TORCH_BLOCK||ti===GLASS_BLOCK||ti===TNT_BLOCK||ti===DIVINE_GLASS){
-    const geo=ti===WATER_BLOCK?waterGeo:ti===TORCH_BLOCK?torchGeo:(ti===GLASS_BLOCK||ti===DIVINE_GLASS)?glassGeo:boxGeo;
+  if(ti===TORCH_BLOCK||ti===GLASS_BLOCK||ti===TNT_BLOCK||ti===DIVINE_GLASS){
+    const geo=ti===TORCH_BLOCK?torchGeo:(ti===GLASS_BLOCK||ti===DIVINE_GLASS)?glassGeo:boxGeo;
     const m=new THREE.Mesh(geo,blockMats[ti]);
     m.position.set(x+.5,y+.5,z+.5);
     m.castShadow=ti===TNT_BLOCK;m.receiveShadow=ti!==TORCH_BLOCK;
@@ -1019,7 +1002,7 @@ function updateChunks(force){
 // any player changes there.
 function _disposeChunkRec(rec){
   _dirtyRecs.delete(rec);
-  rec.solidMesh.geometry.dispose();
+  disposeChunkGeometry(rec);
   for(const k of rec.keys){lavaBlocks.delete(k);torchBlocks.delete(k);delete voxels[k];}
   rec.keys.clear();rec.specials.clear();
 }
@@ -1040,7 +1023,7 @@ function unloadFarChunks(pcx,pcz){
 // dimensions.js のディメンション退出処理（構造物の状態はリセットしない）の
 // 両方から呼ばれる。
 function _disposeAllChunks(){
-  const drop=(rec)=>{scene.remove(rec.solidMesh);rec.solidMesh.geometry.dispose();for(const m of rec.specials)scene.remove(m);};
+  const drop=(rec)=>{scene.remove(rec.solidMesh);disposeChunkGeometry(rec);for(const m of rec.specials)scene.remove(m);};
   for(const key in chunks)drop(chunks[key]);
   for(const key in underChunks)drop(underChunks[key]);
   chunks={};activeChunks={};underChunks={};activeUnderChunks={};voxels={};lavaBlocks.clear();torchBlocks.clear();_dirtyRecs.clear();lastPCX=null;lastPCZ=null;lastPCY=null;

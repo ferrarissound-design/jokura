@@ -496,7 +496,35 @@ function _hmat(color,extra){
 }
 function _hmesh(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.renderOrder=1000;m.frustumCulled=false;return m;}
 function _hbox(w,h,d,mat,x,y,z){return _hmesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z);}
-const armMesh=_hbox(.14,.14,.42,_hmat(0xd8a274),.02,-.05,.13);
+// 手袋の甲、真鍮の留め金と青緑の袖。腕の長さに合わせてピクセルを正方形に保つ。
+function _gloveMaterial(){
+  const c=document.createElement('canvas');c.width=12;c.height=36;
+  const x=c.getContext('2d');
+  function rect(col,u,v,w,h){x.fillStyle=col;x.fillRect(u,v,w,h);}
+  rect('#265165',0,0,12,36);
+  rect('#438391',1,0,7,36);
+  rect('#67a3a0',2,0,2,36);
+  rect('#673727',0,0,12,11);
+  for(let i=0;i<4;i++){
+    rect('#bc7247',i*3,0,2,4);
+    rect('#ebaa69',i*3,0,2,1);
+    rect('#89452b',i*3,4,3,3);
+  }
+  rect('#a95a32',1,3,8,4);
+  rect('#412a29',0,8,12,6);
+  rect('#d88332',0,9,12,4);
+  rect('#ffe492',0,9,12,1);
+  rect('#fff0ad',3,8,6,6);
+  rect('#17434f',4,9,4,4);
+  rect('#36d5c6',5,10,2,2);
+  rect('#fff7cc',5,10,1,1);
+  const map=new THREE.CanvasTexture(c);
+  map.encoding=THREE.sRGBEncoding;map.magFilter=THREE.NearestFilter;
+  return _hmat(0xffffff,{map});
+}
+const glove=_gloveMaterial();
+const leather=_hmat(0x9e5736);
+const armMesh=_hbox(.14,.14,.42,[leather,leather,glove,leather,leather,leather],.02,-.05,.13);
 armMesh.rotation.set(.25,-.15,0);
 handGroup.add(armMesh);
 let heldRoot=null,heldKey='';
@@ -554,6 +582,8 @@ function _offMatsFor(ti){
   const mk=m=>{const c=m.clone();c.depthTest=false;return c;};
   const src=blockMats[ti];
   const mats=Array.isArray(src)?src.map(mk):mk(src);
+  // 地面は頂点カラーで着色するが、手元には色付きテクスチャを使う。
+  if(ti===0||ti===5)mats[2].map=ti===0?_T.grassTop:_T.forestTop;
   _offMatCache[ti]=mats;return mats;
 }
 // half-height / stepped preview geometries for the new partial blocks
@@ -580,7 +610,7 @@ function _refreshOffhand(){
   }
   _offMesh.renderOrder=1000;_offMesh.frustumCulled=false;
   _offMesh.rotation.set(ti===TORCH_BLOCK?.15:.35,.75,ti===TORCH_BLOCK?-.2:0);
-  _offMesh.scale.setScalar(ti===TORCH_BLOCK?.55:1); // torch is a tall stick; shrink to hand size
+  _offMesh.scale.setScalar(ti===TORCH_BLOCK?.55:.80); // torch is a tall stick; shrink to hand size
   offhandGroup.add(_offMesh);
 }
 let placeSwingT=0;
