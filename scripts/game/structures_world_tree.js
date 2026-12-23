@@ -384,7 +384,7 @@ function generateWorldTree(){
     _ensureChunksAround(anchor.cx0,anchor.cz0,WORLD_TREE_CFG.canopyR.max+4,3);
     const seed=((WORLD_SEED^(anchor.cx0*73856093)^(anchor.cz0*19349663))>>>0)||1; // ワールドシード＋座標で決定的
     plan=_planWorldTree(_wtRng(seed),anchor);
-    _deferDirty=true;_wtBasePad(plan);_deferDirty=false;flushDirtyChunks();
+    _deferDirty=true;StructureArt.build('worldTree',()=>_wtBasePad(plan));_deferDirty=false;flushDirtyChunks();
   }catch(e){
     console.error('世界樹: 準備中にエラー',e);
     _deferDirty=false;try{flushDirtyChunks();}catch(_){}
@@ -411,7 +411,7 @@ function generateWorldTree(){
   let idx=0;_deferDirty=true;
   const step=()=>{
     try{
-      phases[idx]();idx++;
+      StructureArt.build('worldTree',phases[idx]);idx++;
       _deferDirty=false;flushDirtyChunks();                     // フェーズ毎に段階的に姿を現す
       _wtSetProgress(true,idx/phases.length);
       if(idx<phases.length){_deferDirty=true;requestAnimationFrame(step);}

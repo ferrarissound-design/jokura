@@ -13,7 +13,8 @@
 // 浮いている」シルエットを最優先にした。島は上面が平らで下面は逆三角形の岩塊。
 // 賢者の樹庭・監視塔と同じ共有ヘルパー（put/clr/_frontAnchor/_ensureChunksAround/
 // _footprintYBase）を使う。MVPとして直径24（R=12）に抑えている。
-function generateSkyTemple(){
+function generateSkyTemple(){StructureArt.build('skyTemple',_buildSkyTemple);}
+function _buildSkyTemple(){
   const{fx,fz,cx0,cz0,aim}=_frontAnchor(20);
   const R=12;                       // 島の半径（直径24, MVPの上限）
   _ensureChunksAround(cx0,cz0,R,8); // 周囲の浮遊岩まで届く広めのパッド
@@ -54,14 +55,14 @@ function generateSkyTemple(){
       const d2=dx*dx+dz*dz;if(d2>plazaR*plazaR)continue;
       const x=cx0+dx,z=cz0+dz;
       if(d2>(plazaR-1)*(plazaR-1))put(x,topY,z,SLAB_BLOCK,0);
-      else put(x,topY,z,1);
+      else put(x,topY,z,1,1);
     }
     // 八角形に石柱8本（半径4のリング。aim基準で入口側が揃う）
     const pilR=4,nPil=8;
     for(let i=0;i<nPil;i++){
       const a=aim+i*Math.PI*2/nPil;
       const px=Math.round(cx0+Math.cos(a)*pilR),pz=Math.round(cz0+Math.sin(a)*pilR);
-      for(let dy=0;dy<pillarH;dy++)put(px,pillarY0+dy,pz,1);
+      for(let dy=0;dy<pillarH;dy++)put(px,pillarY0+dy,pz,1,dy===0||dy===pillarH-1?2:3);
     }
     // 屋根: レンガの八角錐（下段 半径5 → 上段 半径3 → 頂部）で神殿感を出す
     for(let dx=-plazaR;dx<=plazaR;dx++)for(let dz=-plazaR;dz<=plazaR;dz++){
@@ -72,7 +73,15 @@ function generateSkyTemple(){
       if(dx*dx+dz*dz>9)continue;
       put(cx0+dx,roofY+1,cz0+dz,4);
     }
-    put(cx0,roofY+2,cz0,4); // 屋根の頂点
+    for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)put(cx0+x,roofY+2,cz0+z,4);
+    put(cx0,roofY+3,cz0,1,2);
+    put(cx0,roofY+4,cz0,CRYSTAL_BLOCK);
+    // 四隅の反り上がった軒と、軒先から下がる灯り
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const ax=cx0+4*sx,az=cz0+4*sz;
+      put(ax,roofY,az,4);put(ax,roofY+1,az,1,2);
+      put(ax,roofY-1,az,3);put(ax,roofY-2,az,CRYSTAL_BLOCK);
+    } // 屋根の頂点
     // 中央祭壇: 石台＋スラブ＋発光する水晶の御神体（屋根の下で光る）
     put(cx0,topY+1,cz0,1);
     put(cx0,topY+2,cz0,SLAB_BLOCK,0);

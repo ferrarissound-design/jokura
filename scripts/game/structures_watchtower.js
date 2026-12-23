@@ -12,7 +12,8 @@
 // 神殿」を一発生成する。外周に沿ってらせん階段が頂上まで続き、実際に登って
 // 辿り着ける。賢者の樹庭と同じ共有ヘルパー（put/clr/_frontAnchor/
 // _ensureChunksAround/_footprintYBase）を使う。
-function generatePleiadesWatchtower(){
+function generatePleiadesWatchtower(){StructureArt.build('pleiadesWatchtower',_buildPleiadesWatchtower);}
+function _buildPleiadesWatchtower(){
   const{cx0,cz0,aim}=_frontAnchor(14); // footprintが小さいので賢者の樹庭より近め
   const R=11;         // チャンク確保・土台高さ算出用（雲装飾の届く範囲まで広め）
   const groundR=8;     // 地上のクリア/整地範囲（台座＋門）
@@ -118,6 +119,16 @@ function generatePleiadesWatchtower(){
       if(Math.abs(dx)===4&&Math.abs(dz)===4)continue; // 角を落とした屋根
       put(cx0+dx,roofY,cz0+dz,4);
     }
+    // 群青の重ね屋根と七つの星。台座を一周できるよう外周は空けておく。
+    for(let t=1;t<=3;t++)for(let x=t-4;x<=4-t;x++)for(let z=t-4;z<=4-t;z++){
+      if(Math.abs(x)+Math.abs(z)<=7-2*t)put(cx0+x,roofY+t,cz0+z,4);
+    }
+    for(let i=0;i<6;i++){
+      const a=aim+i*Math.PI/3;
+      const x=cx0+Math.round(6*Math.cos(a)),z=cz0+Math.round(6*Math.sin(a));
+      put(x,platformY+1,z,1,2);put(x,platformY+2,z,CRYSTAL_BLOCK);
+    }
+    put(cx0,roofY+4,cz0,1,2);put(cx0,roofY+5,cz0,CRYSTAL_BLOCK);
     put(cx0-2,shrineY0+1,cz0-2,TORCH_BLOCK);
     put(cx0+2,shrineY0+1,cz0+2,TORCH_BLOCK);
   }finally{

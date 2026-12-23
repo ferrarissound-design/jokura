@@ -1019,7 +1019,7 @@ function generateSealedUndergroundCity(){
   let idx=0;_deferDirty=true;
   const step=()=>{
     try{
-      phases[idx]();idx++;
+      StructureArt.build('sealedUndergroundCity',phases[idx]);idx++;
       _deferDirty=false;flushDirtyChunks();
       _sucSetProgress(true,idx/phases.length);
       if(idx<phases.length){_deferDirty=true;requestAnimationFrame(step);}

@@ -1082,7 +1082,7 @@ function generateSunkenRoyalCity(){
   let idx=0;
   const step=()=>{
     try{
-      _deferDirty=true;phases[idx]();idx++;
+      _deferDirty=true;StructureArt.build('sunkenRoyalCity',phases[idx]);idx++;
       _deferDirty=false;flushDirtyChunks();
       _srcSetProgress(true,idx/phases.length);
       if(idx<phases.length)requestAnimationFrame(step);

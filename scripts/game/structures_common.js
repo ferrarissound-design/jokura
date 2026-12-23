@@ -18,7 +18,7 @@
 // パックする（旧実装は meta を捨てておりトーチ以外は無害だったが、階段の
 // 向きは meta 依存なのでここを直さないとセーブ&ロードで向きが復元されない）。
 function put(x,y,z,ti,meta){
-  meta=meta|0;
+  meta=StructureArt.tag(ti,meta|0);
   const k=vKey(x,y,z),v=voxels[k];
   if(v){
     if(v.ti===ti&&(v.meta|0)===meta)return;

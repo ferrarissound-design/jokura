@@ -228,7 +228,7 @@ function generateProceduralDungeon(options){
   phases.push(()=>_pdCarveConnections(plan));phases.push(()=>_pdDecorate(plan));
   let idx=0;const step=()=>{
     try{
-      _deferDirty=true;phases[idx]();idx++;_deferDirty=false;flushDirtyChunks();_pdSetProgress(true,idx/phases.length);
+      _deferDirty=true;StructureArt.build('proceduralDungeon',phases[idx]);idx++;_deferDirty=false;flushDirtyChunks();_pdSetProgress(true,idx/phases.length);
       if(idx<phases.length)requestAnimationFrame(step);
       else{
         resetProceduralDungeon();_pdRegister(plan,{triggered:false,gateClosed:false,bossDefeated:false,restored:true});_pdSpawnMobs(plan);proceduralDungeon.mobsSpawned=true;

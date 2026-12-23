@@ -98,9 +98,15 @@ function buildStructPanel(){
   const grid=document.createElement('div');grid.className='structGrid';
   for(const def of SPECIAL_STRUCTURES){
     const b=document.createElement('button');b.className='structBtn';
-    b.innerHTML='<span class="sIcon">'+def.icon+'</span><span class="sLabel">'+def.label+'</span><span class="sDesc">'+def.desc+'</span>';
-    b.addEventListener('pointerdown',(e)=>{
-      e.stopPropagation(); // cheatBtnと同じ理由: パネルの縦スワイプを潰さない
+    b.type='button';
+    const preview=document.createElement('img');
+    preview.src='assets/structures/'+def.key+'.webp';
+    preview.alt='';preview.draggable=false;preview.decoding='async';
+    const label=document.createElement('span'),desc=document.createElement('span');
+    label.className='sLabel';label.textContent=def.label;
+    desc.className='sDesc';desc.textContent=def.desc;
+    b.append(preview,label,desc);
+    const select=()=>{
       if(!gs.running||(!isCreative()&&!_structCheatAccess))return;
       const now=performance.now();
       if(now<_structGenCooldownT)return;
@@ -108,7 +114,11 @@ function buildStructPanel(){
       initAudio();
       generateSpecialStructure(def.key);
       closeStructPanel();
-    });
+    };
+    // スクロールやドラッグで地形を書き換えないよう、指を離してから確定。
+    b.addEventListener('pointerdown',e=>e.stopPropagation());
+    bindTapSafe(b,select);
+    if(HAS_POINTER_EVENTS)b.addEventListener('click',e=>{if(e.detail===0)select();});
     grid.appendChild(b);
   }
   $structBody.appendChild(grid);

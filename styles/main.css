@@ -248,12 +248,25 @@ body.creative #dungeonKeyBtn{display:none!important}
 .cheatGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
 .cheatBtn{padding:9px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(40,46,64,.85);color:#eee;font-size:10px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;line-height:1.3;transition:transform .1s,background .1s}
 .cheatBtn:active{background:rgba(90,110,150,.95);transform:scale(.96)}
-.structGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
-.structGrid .structBtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(40,46,64,.85);color:#eee;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .1s,background .1s}
-.structGrid .structBtn:active{background:rgba(90,110,150,.95);transform:scale(.96)}
-.structGrid .structBtn .sIcon{font-size:26px}
-.structGrid .structBtn .sLabel{font-size:11px;font-weight:900}
-.structGrid .structBtn .sDesc{font-size:9px;color:#aaa;line-height:1.3}
+#structPanel .menuCard{width:min(1080px,96vw);padding:16px;background:#0c1924;border:1px solid #496073;color:#fff;scrollbar-color:#547280 #132636}
+.structHeading{display:flex;align-items:center;gap:18px;text-align:left;padding:2px 38px 14px 2px}
+.structHeading .menuTitle{flex:none;font:900 20px system-ui;letter-spacing:.1em;margin:0;color:#ffda86;text-shadow:none}
+.structHeading .menuText.small{font-size:12px;margin:0;color:#bbced9}
+.structGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.structGrid .structBtn{display:flex;flex-direction:column;align-items:stretch;overflow:hidden;touch-action:pan-y;border-radius:9px;border:1px solid #324e60;background:#172d3c;color:#f8fbff;cursor:pointer;min-width:0;text-align:left;-webkit-tap-highlight-color:transparent}
+.structGrid .structBtn:is(:focus-visible,:hover,:active){border-color:#f6ce78;background:#244255}
+.structGrid img{display:block;width:100%;aspect-ratio:2;object-fit:cover;pointer-events:none;background:#233b4c}
+.structGrid .sLabel{margin:9px 11px 4px;font:800 15px/1.4 system-ui}
+.structGrid .sDesc{margin:0 11px 12px;font:12px/1.48 system-ui;color:#bed1dd;line-break:strict}
+@media(max-width:940px){.structGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+  #structPanel .menuCard{padding:10px}
+  .structHeading{display:block;padding:0 40px 10px 0}
+  .structHeading .menuText.small{margin-top:4px;font-size:11px}
+  .structGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .structGrid .sLabel{font-size:clamp(11px,3.35vw,14px);margin:7px 6px 4px}
+  .structGrid .sDesc{margin:0 6px 8px;font-size:11px}
+}
 .codexRow{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#ddd;line-height:1.9;border-bottom:1px dashed rgba(255,255,255,.07);padding:1px 0}
 .codexRow:last-child{border-bottom:none}
 .codexCost{color:#9fc7e6;white-space:nowrap}
