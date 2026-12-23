@@ -95,8 +95,7 @@ body.creative #dungeonKeyBtn{display:none!important}
 /* ── ホットバー: 画面下部に固定・横一列・横スクロール対応 ── */
 #hotbar{position:absolute;bottom:calc(8px + var(--safeB));left:calc(8px + var(--safeL));right:calc(8px + var(--safeR));display:flex;gap:5px;justify-content:center;pointer-events:auto;z-index:11;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding:2px;scrollbar-width:none}
 #hotbar::-webkit-scrollbar{display:none}
-.tntDot{background:repeating-linear-gradient(90deg,#d92818 0 5px,#ff6a28 5px 8px);position:relative;border:1px solid #5b130d}
-.tntDot:after{content:'TNT';position:absolute;left:-2px;right:-2px;top:5px;background:#f3ddb0;color:#a71912;font:700 5px monospace;line-height:7px;text-align:center;border-top:1px solid #24110d;border-bottom:1px solid #24110d}
+.tntDot{transform:scale(1.25)}
 #tntModeBtn{position:absolute;bottom:calc(61px + var(--safeB));left:50%;transform:translateX(-50%);z-index:14;padding:5px 10px;border:2px solid #f08b36;border-radius:7px;background:rgba(45,15,10,.88);color:#fff;font:700 9px 'Press Start 2P',monospace;pointer-events:auto;white-space:nowrap}
 #tntControl{position:absolute;left:50%;bottom:calc(108px + var(--safeB));transform:translateX(-50%) translateY(12px);z-index:32;min-width:min(520px,92vw);padding:7px;border:2px solid rgba(255,116,45,.85);border-radius:9px;background:rgba(25,12,10,.94);box-shadow:0 5px 22px #0009;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .14s,transform .14s}
 #tntControl.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}

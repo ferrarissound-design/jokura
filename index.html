@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="jokura.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="styles/main.css?v=landmarks-1">
+<link rel="stylesheet" href="styles/main.css?v=bombs-1">
 
 </head>
 <body>
@@ -66,7 +66,7 @@
     <button class="popItem" id="ezRegenBtn" style="display:none"><span class="aIcon">♻</span><span class="aLabel">終端界を再生成</span></button>
   </div>
   <div id="bombMenuPopover" class="hudPopover" aria-hidden="true">
-    <button class="popItem" id="bombTntSelectBtn"><span class="aIcon">💣</span><span class="aLabel">TNT を選択</span></button>
+    <button class="popItem" id="bombTntSelectBtn"><img class="aIcon" width="26" height="26" alt="" src="assets/bombs/tnt.webp"><span class="aLabel">TNT を選択</span></button>
   </div>
   <div id="leftStatus">
     <div id="hpArea"><div id="hpLabel">HP ❤️</div><div id="hpBar"><div id="hpFill"></div></div></div>
@@ -255,7 +255,7 @@
     <div class="hslot" data-i="7"><div class="dot" style="background:conic-gradient(from 180deg at 50% 50%,#8a8f98 0 25%,rgba(255,255,255,.08) 25% 50%,#8a8f98 50% 100%)"></div>Stairs<span class="hcount" id="stairCount"></span></div>
     <div class="hslot" data-i="8"><div class="dot" style="background:linear-gradient(135deg,rgba(191,230,255,.75),rgba(191,230,255,.25));border:1px solid rgba(255,255,255,.5)"></div>Glass<span class="hcount" id="glassCount"></span></div>
     <div class="hslot" data-i="9"><div class="dot" style="background:radial-gradient(circle at 50% 40%,#ffffff,#e6e6dc)"></div>Wool<span class="hcount" id="woolBlockCount"></span></div>
-    <div class="hslot" data-i="10"><div class="dot tntDot"></div>TNT<span class="hcount" id="tntCount"></span></div>
+    <div class="hslot" data-i="10"><img class="dot tntDot" alt="" src="assets/bombs/tnt.webp">TNT<span class="hcount" id="tntCount"></span></div>
   </div>
   <button id="tntModeBtn" style="display:none">💣 MANUAL</button>
   <div id="tntControl">
@@ -270,8 +270,8 @@
   <div id="actionWrap">
     <button class="abtn" id="flyBtn" style="display:none">🕊 FLY</button>
     <button class="abtn" id="flyDownBtn" style="display:none">⬇ DOWN</button>
-    <button class="abtn popItem" id="crustBombBtn" style="display:none"><span class="aIcon">🌋</span><span class="aLabel">地殻貫通爆弾</span></button>
-    <button class="abtn popItem" id="tsarBombBtn" style="display:none"><span class="aIcon">☢</span><span class="aLabel">ツァーリ・ボンバ</span></button>
+    <button class="abtn popItem" id="crustBombBtn" style="display:none"><img class="aIcon" width="26" height="26" alt="" src="assets/bombs/crust.webp"><span class="aLabel">地殻貫通爆弾</span></button>
+    <button class="abtn popItem" id="tsarBombBtn" style="display:none"><img class="aIcon" width="26" height="26" alt="" src="assets/bombs/tsar.webp"><span class="aLabel">ツァーリ・ボンバ</span></button>
     <button class="abtn popItem" id="longinusBtn" style="display:none"><span class="aIcon">🔱</span><span class="aLabel">LONGINUS</span></button>
     <button class="abtn popItem" id="railgunBtn" style="display:none"><span class="aIcon">🚀</span><span class="aLabel">RAILGUN</span></button>
     <!-- 🕳 WORLD EATER: ABYSS COLOSSUS撃破後にだけ解禁される終端界専用の最終破壊装置。
@@ -455,7 +455,7 @@
 // グローバルスコープを共有し、下記の順序で実行される必要がある（元は単一の
 // boot() 関数だった）。THREE の読み込み完了後に順序を保って読み込む。
 (function(){
-  var V='village-1';
+  var V='bombs-1';
   // structures_*.js は world.js（地形・チャンク基盤）に依存し、
   // structures_registry.js は全 generateXxx を読み込み時に参照するため最後に置く。
   // dimensions/end_zone/end_zone_structures はその後: world.js のチャンク基盤と
@@ -469,7 +469,7 @@
              'structures_underground_city','structures_sky_city','structures_sunken_city',
              'structures_walking_fortress','structures_procedural_dungeon','structures_registry',
              'dimensions','end_zone','end_zone_structures',
-             'voxel_art','enemy_models','weapon_models','animal_models','village_models',
+             'voxel_art','enemy_models','weapon_models','animal_models','village_models','bomb_models',
              'sky','combat','entities','humanoids','explosives','aerial_bomb','tsar_bomba','tsar_sequence','longinus','longinus_sequence','railgun','railgun_sequence','destabilization','colossus','world_eater','hud','region_editor','input','main','cheats','mobileui'];
   function fail(){var t=document.getElementById('ovTitle');if(t)t.textContent='読込失敗';}
   function loadParts(){

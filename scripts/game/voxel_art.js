@@ -10,7 +10,7 @@ const VoxelArt=(()=>{
   }
   // box(色, 中心x,y,z, 幅,高さ,奥行き, Z回転, X回転, Y回転)
   // lit は眼・宝石・溶岩など、自発光させる部分。
-  function paint(parent,draw,scale=1){
+  function geometry(draw,scale=1){
     const positions=[],normals=[],colors=[],shine=[],indices=[];
     const v=new THREE.Vector3(),q=new THREE.Quaternion(),rot=new THREE.Euler(),c=new THREE.Color();
     const src=cube.attributes;
@@ -39,11 +39,15 @@ const VoxelArt=(()=>{
       geo.setAttribute(name,new THREE.Float32BufferAttribute(data,size));
     }
     geo.setIndex(indices);
+    return geo;
+  }
+  function paint(parent,draw,scale){
+    const geo=geometry(draw,scale);
     const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.74});
     mat.onBeforeCompile=lightShader;
     const mesh=new THREE.Mesh(geo,mat);
-    parent.add(mesh);
+    if(parent)parent.add(mesh);
     return mesh;
   }
-  return {paint};
+  return {paint,geometry};
 })();

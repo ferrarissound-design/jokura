@@ -36,9 +36,6 @@ const _tntIgnitedKeys=new Set();
 let _tntPlacementMode='normal',_tntControlKey=null,_tntPreviewKey=null,_tntPreviewT=0;
 let _tntPlayerVX=0,_tntPlayerVZ=0,_tntLastFuseSound=0,_tntLastExplosionSound=0;
 const _tntFlashMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false});
-const _tntLampMat=new THREE.MeshBasicMaterial({color:0xff2200});
-const _tntLampGeo=new THREE.BoxGeometry(.18,.1,.18);
-
 function _tntAttachVisual(rec,v){
   rec.voxel=v;rec.mesh=v&&v.mesh||null;
   if(!rec.mesh)return;
@@ -50,11 +47,13 @@ function _tntAttachVisual(rec,v){
 }
 function _tntUpdateSensorVisual(rec){
   if(!rec.mesh)return;
-  let lamp=rec.mesh.getObjectByName('tntSensor');
-  if(rec.mode==='proximity'){
-    if(!lamp){lamp=new THREE.Mesh(_tntLampGeo,_tntLampMat);lamp.name='tntSensor';lamp.position.y=.56;rec.mesh.add(lamp);}
-    rec.lamp=lamp;lamp.visible=true;
-  }else if(lamp){lamp.visible=false;rec.lamp=lamp;}
+  const prox=rec.mode==='proximity';
+  if(rec.cap&&rec.cap.parent===rec.mesh&&rec.cap.userData.prox===prox)return;
+  if(rec.cap)rec.mesh.remove(rec.cap);
+  const cap=BombArt.cap(prox);
+  cap.name=prox?'tntSensor':'tntWick';cap.userData.prox=prox;
+  rec.mesh.add(cap);rec.cap=cap;
+  rec.lamp=cap.getObjectByName('tntLamp');
 }
 function onTNTBlockAdded(key,v){
   const p=key.split('|').map(Number);
@@ -84,13 +83,17 @@ function toggleTNTPlacementMode(){setTNTPlacementMode(_tntPlacementMode==='norma
 function updateTNTModeButton(){
   const b=document.getElementById('tntModeBtn');if(!b)return;
   const selected=typeof curType!=='undefined'&&SLOT_TI[curType]===TNT_BLOCK;
+  const icon=_tntPlacementMode==='proximity'?'assets/bombs/prox.webp':'assets/bombs/tnt.webp';
+  for(const img of document.querySelectorAll('.tntDot,#bombTntSelectBtn img')){
+    if(img.getAttribute('src')!==icon)img.src=icon;
+  }
   b.style.display=gs.running&&selected?'':'none';b.textContent=_tntPlacementMode==='proximity'?'🔴 PROX 4':'💣 MANUAL';
 }
 
 function igniteTNT(key,source='manual',fuseOverride){
   const rec=_tntRecords.get(key);if(!rec||rec.state==='ignited'||rec.state==='exploded')return false;
   const v=voxels[key];if(!v||!v.active)return false;
-  rec.state='ignited';
+  rec.state='ignited';if(rec.lamp)rec.lamp.visible=true;
   const fuse=fuseOverride!=null?fuseOverride:(source==='proximity'?ExplosionConfig.proximityFuse:ExplosionConfig.normalFuse);
   rec.fuse=Math.max(.05,fuse);rec.fuseTotal=rec.fuse;rec.beepT=0;rec.sparkT=0;rec.source=source;
   _tntIgnitedKeys.add(key);
@@ -156,20 +159,44 @@ function _tntApplyImpulses(dt){
 }
 function tntPlayerImpulse(dt){const out={x:_tntPlayerVX,z:_tntPlayerVZ};const decay=Math.exp(-5.8*dt);_tntPlayerVX*=decay;_tntPlayerVZ*=decay;if(Math.abs(_tntPlayerVX)<.02)_tntPlayerVX=0;if(Math.abs(_tntPlayerVZ)<.02)_tntPlayerVZ=0;return out;}
 
-const _tntFxSphereGeo=new THREE.SphereGeometry(1,10,7),_tntFxRingGeo=new THREE.TorusGeometry(1,.045,5,28);
+const _tntFxRingGeo=new THREE.TorusGeometry(1,.045,5,28);
 const ExplosionEffectManager={
   active:[],spawn(ev){
     const d=Math.hypot(P.x-ev.x,P.y+1-ev.y,P.z-ev.z),quality=settings.tntEffectQuality||'auto',near=d<42;
     spawnParticles(ev.x,ev.y,ev.z,0xffdd88,near?10:3);spawnParticles(ev.x,ev.y+.2,ev.z,0x443b38,near?8:2);spawnParticles(ev.x,ev.y,ev.z,0xff4a18,near?8:2);
     if(near&&quality!=='low'){
-      const group=new THREE.Group(),fireMat=new THREE.MeshBasicMaterial({color:0xff7a20,transparent:true,opacity:.9,depthWrite:false}),ringMat=new THREE.MeshBasicMaterial({color:0xffd08a,transparent:true,opacity:.8,depthWrite:false});
-      const fire=new THREE.Mesh(_tntFxSphereGeo,fireMat),ring=new THREE.Mesh(_tntFxRingGeo,ringMat);ring.rotation.x=Math.PI/2;group.add(fire,ring);
+      const group=new THREE.Group(),fire=BlastArt.mesh('fire'),smoke=BlastArt.mesh('smoke');
+      const ringMat=new THREE.MeshBasicMaterial({color:0xffdb8a,transparent:true,opacity:.8,depthWrite:false});
+      const ring=new THREE.Mesh(_tntFxRingGeo,ringMat);ring.rotation.x=Math.PI/2;
+      group.add(fire,ring,smoke);
       let light=null;if(!isTouch&&quality!=='low'){light=new THREE.PointLight(0xffa040,2.5,Math.min(18,ev.radius*3));group.add(light);}
-      group.position.set(ev.x,ev.y,ev.z);scene.add(group);this.active.push({group,fire,ring,fireMat,ringMat,light,t:0,life:.65,radius:ev.radius});
+      group.position.set(ev.x,ev.y,ev.z);scene.add(group);this.active.push({group,fire,ring,smoke,light,t:0,life:.95,radius:ev.radius});
     }
     const now=performance.now();if(now-_tntLastExplosionSound>65){_tntLastExplosionSound=now;const vol=Math.max(.025,.34*(1-d/70));playTone(58,.42,vol,'sine');playTone(105,.24,vol*.75,'square');}
     if(settings.tntScreenShake!==false&&d<ev.radius*5)ftvShake(Math.max(.03,(1-d/(ev.radius*5))*.42),.48);
-  },update(dt){for(let i=this.active.length-1;i>=0;i--){const f=this.active[i];f.t+=dt;const q=Math.min(1,f.t/f.life);f.fire.scale.setScalar(.35+q*f.radius*.7);f.ring.scale.setScalar(.3+q*f.radius*1.25);f.fireMat.opacity=(1-q)*.9;f.ringMat.opacity=(1-q)*.8;if(f.light)f.light.intensity=(1-q)*2.5;if(f.t>=f.life){scene.remove(f.group);f.fireMat.dispose();f.ringMat.dispose();this.active.splice(i,1);}}},reset(){for(const f of this.active){scene.remove(f.group);f.fireMat.dispose();f.ringMat.dispose();}this.active.length=0;}
+  },
+  update(dt){
+    for(let i=this.active.length-1;i>=0;i--){
+      const f=this.active[i];f.t+=dt;
+      const q=Math.min(1,f.t/f.life),heat=Math.min(1,f.t/.65);
+      f.fire.scale.setScalar(.25+Math.sqrt(heat)*f.radius*.62);
+      f.ring.scale.setScalar(.3+heat*f.radius*1.25);
+      f.fire.material.opacity=1-heat*heat;f.ring.material.opacity=(1-heat)*.8;
+      f.fire.visible=f.ring.visible=heat<1;
+      // 爆心が早くから煙で隠れないよう、火球の後半から黒煙を立ち上げる。
+      const ash=Math.max(0,(q-.38)/.62);
+      f.smoke.visible=ash>0;
+      f.smoke.position.y=q*f.radius*.75;f.smoke.scale.setScalar(Math.sqrt(ash)*f.radius*.61);
+      f.smoke.material.opacity=Math.sin(Math.PI*ash)*.66;
+      if(f.light)f.light.intensity=(1-heat)*2.5;
+      if(q>=1){this.dispose(f);this.active.splice(i,1);}
+    }
+  },
+  dispose(f){
+    scene.remove(f.group);
+    f.fire.material.dispose();f.smoke.material.dispose();f.ring.material.dispose();
+  },
+  reset(){for(const f of this.active)this.dispose(f);this.active.length=0;}
 };
 
 const ExplosionSystem={
@@ -226,7 +253,7 @@ function updateExplosionSystem(dt){
     const rec=_tntRecords.get(key);if(!rec||rec.state!=='ignited'){_tntIgnitedKeys.delete(key);continue;}
     rec.fuse-=dt;rec.beepT-=dt;rec.sparkT-=dt;const frac=Math.max(0,rec.fuse/(rec.fuseTotal||1)),rate=.12+.34*frac;
     if(rec.beepT<=0){rec.beepT=rate;const now=performance.now();if(now-_tntLastFuseSound>70){_tntLastFuseSound=now;playTone(720+(1-frac)*650,.045,.035,'square');}}
-    if(rec.sparkT<=0){rec.sparkT=isTouch?.18:.1;spawnParticles(rec.x+.5,rec.y+1.05,rec.z+.5,0xffa32b,2);}
+    if(rec.sparkT<=0){rec.sparkT=isTouch?.18:.1;spawnParticles(rec.x+(rec.mode==='proximity'?.5:.65),rec.y+1.25,rec.z+.5,0xffa32b,2);}
     if(rec.mesh){const pulse=1+Math.sin(performance.now()*(.012+(1-frac)*.025))*(.025+(1-frac)*.035);rec.mesh.scale.setScalar(pulse);if(rec.flash)rec.flash.visible=Math.floor(performance.now()/(60+frac*190))%2===0;}
     if(rec.fuse<=.08&&rec.flash)rec.flash.visible=true;if(rec.fuse<=0)_tntDetonate(rec);
   }

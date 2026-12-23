@@ -370,7 +370,7 @@ function _shade(hex,f){ // f: -1..1, negative darkens, positive lightens
 function _texCtx(){const c=document.createElement('canvas');c.width=c.height=TEX_SIZE;return[c,c.getContext('2d')];}
 function _mkTex(c){
   // fake ambient occlusion: darken the outer pixels so each block reads as its own cube
-  const x=c.getContext('2d'),s=TEX_SIZE;
+  const x=c.getContext('2d'),s=c.width;
   x.fillStyle='rgba(0,0,0,.054)';x.fillRect(0,0,s,1);x.fillRect(0,s-1,s,1);x.fillRect(0,1,1,s-2);x.fillRect(s-1,1,1,s-2);
   x.fillStyle='rgba(0,0,0,.025)';x.fillRect(1,1,s-2,1);x.fillRect(1,s-2,s-2,1);x.fillRect(1,2,1,s-4);x.fillRect(s-2,2,1,s-4);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;return t;
@@ -440,19 +440,34 @@ function brickTex(base,seed){
   for(let y=0;y<TEX_SIZE;y+=4){const off=((y/4)%2)===0?0:4;for(let xx=off;xx<TEX_SIZE;xx+=8)x.fillRect(xx,y,1,4);}
   return _mkTex(c);
 }
-function tntSideTex(){
-  const[c,x]=_texCtx();
-  x.fillStyle='#d9331f';x.fillRect(0,0,16,16);
-  x.fillStyle='#f05a28';for(let i=1;i<16;i+=4)x.fillRect(i,0,2,16);
-  x.fillStyle='#f2dfb3';x.fillRect(0,5,16,6);
-  x.fillStyle='#1b1715';x.fillRect(0,5,16,1);x.fillRect(0,10,16,1);
-  x.fillStyle='#b71c1c';x.font='bold 6px monospace';x.textAlign='center';x.fillText('TNT',8,10);
-  return _mkTex(c);
-}
-function tntTopTex(){
-  const[c,x]=_texCtx();x.fillStyle='#e44925';x.fillRect(0,0,16,16);
-  x.fillStyle='#7d1b12';for(let i=-12;i<20;i+=6){x.save();x.translate(i,0);x.rotate(Math.PI/4);x.fillRect(0,-12,2,32);x.restore();}
-  x.fillStyle='#202020';x.fillRect(6,6,4,4);x.fillStyle='#ffb12b';x.fillRect(7,7,2,2);
+// 太いピクセル文字はフォントに依存せず、手元の縮小表示でも読める。
+function tntTex(top){
+  const [c,x]=_texCtx();c.width=c.height=32;
+  function rect(color,a,b,w,h){x.fillStyle=color;x.fillRect(a,b,w,h);}
+  rect('#371b2a',0,0,32,32);
+  for(let i=0;i<32;i+=8){
+    rect('#9c2330',i,0,7,32);rect('#e63729',i+1,0,5,32);rect('#ff8051',i+1,0,1,32);
+  }
+  for(const y of [0,28]){
+    rect('#1e2137',0,y,32,4);rect('#59627a',0,y+1,32,2);
+    for(const a of [2,27]){
+      rect('#b86a26',a,y,3,4);rect('#ffdf85',a,y,2,2);
+    }
+  }
+  if(top){
+    for(const a of [0,28]){
+      rect('#25283f',a,4,4,24);rect('#626e86',a+1,4,2,24);
+    }
+    rect('#341f37',8,8,16,16);rect('#fa9c32',9,9,14,14);rect('#343448',10,10,12,12);
+  }else{
+    rect('#4a1829',0,9,32,14);rect('#ffc46e',0,10,32,12);rect('#fff1c0',0,11,32,10);
+    const ink='#531a29';
+    for(const a of [4,21]){
+      rect(ink,a,12,7,2);rect(ink,a+2,14,3,6);
+    }
+    rect(ink,12,12,2,8);rect(ink,18,12,2,8);
+    for(let i=0;i<4;i++)rect(ink,14+i,13+i,1,3);
+  }
   return _mkTex(c);
 }
 // ore: stone body sprinkled with mineral blobs
@@ -513,7 +528,7 @@ const _T={
   cactus:noisyTex(0x2e9e4f,64,.16), mushroom:oreTex(0xd0483e,0xffe9d0,65), clay:noisyTex(0xb0a08c,66,.1),
   woolBlk:noisyTex(0xf4f4ec,71,.05),
   leaf:canopyTex(),
-  tntSide:tntSideTex(),tntTop:tntTopTex(),
+  tntSide:tntTex(false),tntTop:tntTex(true),
   judgmentStone:crackedTex(0x232228,0xd8e8ff,81),
   divineGlass:noisyTex(0xdcefff,82,.06),
   scorchedEarth:naturalTex(0x1c1512,83,.16,9),

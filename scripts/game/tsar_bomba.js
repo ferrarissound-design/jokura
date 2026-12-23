@@ -259,45 +259,15 @@ function tsarZonesLoadState(saved){
 function resetTsarZones(){TsarBlastZones.length=0;_tsarZoneGrid.clear();}
 
 // ══════════════════════════════════════════════════════════════════════════
-// 見た目（1度だけ生成し、以降クローン）
-//   実物のツァーリ・ボンバ（RDS-220）風: 白い円筒胴体＋黒い先端コーン＋
-//   黒い尾部フィンユニット＋先端から伸びる赤い信管アンテナ2本。
-// ══════════════════════════════════════════════════════════════════════════
-const _tsarBodyGeo=new THREE.CylinderGeometry(0.52,0.52,1.15,16);
-const _tsarBodyMat=new THREE.MeshStandardMaterial({color:0xebe6da,roughness:.55,metalness:.08});
-const _tsarNoseConeGeo=new THREE.ConeGeometry(0.52,0.85,16);
-const _tsarTailConeGeo=new THREE.CylinderGeometry(0.4,0.56,0.55,16);
-const _tsarBlackMat=new THREE.MeshStandardMaterial({color:0x100d0b,roughness:.6,metalness:.35});
-const _tsarPanelMat=new THREE.MeshStandardMaterial({color:0xd6d0c2,roughness:.5,metalness:.1});
-const _tsarEmblemMat=new THREE.MeshBasicMaterial({color:0x8f887a,side:THREE.DoubleSide});
-const _tsarAntennaMat=new THREE.MeshBasicMaterial({color:0xff2a2a});
-const _tsarWarnMat=new THREE.MeshBasicMaterial({color:0xff2200});
-const _tsarFinMat=new THREE.MeshStandardMaterial({color:0x0d0a08,roughness:.7,metalness:.35});
-const _tsarNoseMat=new THREE.MeshBasicMaterial({color:0xff5522,transparent:true,opacity:.9});
+// 投下中は中心、接地後は先端を基準に描画する。判定座標は変えない。
 function _makeTsarBombMesh(){
-  const root=new THREE.Object3D();
-  // 白い胴体（円筒）
-  const body=new THREE.Mesh(_tsarBodyGeo,_tsarBodyMat.clone());
-  // 黒い先端コーン（落下時は下向き＝地面に向く弾頭側）
-  const noseCone=new THREE.Mesh(_tsarNoseConeGeo,_tsarBlackMat.clone());noseCone.position.y=-1.0;
-  // 黒い尾部コーン（フィン取り付け部）
-  const tailCone=new THREE.Mesh(_tsarTailConeGeo,_tsarBlackMat.clone());tailCone.position.y=0.85;
-  // 胴体の縦パネルライン＋丸いエンブレム（装飾）
-  const panel=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.5,0.03),_tsarPanelMat.clone());panel.position.set(0,0.05,0.52);
-  const emblem=new THREE.Mesh(new THREE.CircleGeometry(0.13,16),_tsarEmblemMat.clone());emblem.position.set(0,-0.22,0.525);
-  // warn: 尾部の赤い警告リング（起爆前に点滅）
-  const warn=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,0.14,16),_tsarWarnMat.clone());warn.position.y=0.55;warn.visible=false;
-  // nose: 先端の点滅する起爆センサー（不透明度が脈動）
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),_tsarNoseMat.clone());nose.position.y=-1.43;
-  // 先端から伸びる2本の赤い信管アンテナ
-  const ant1=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.55,6),_tsarAntennaMat.clone());ant1.position.set(0.14,-1.62,0.05);ant1.rotation.z=0.5;
-  const ant2=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.55,6),_tsarAntennaMat.clone());ant2.position.set(-0.14,-1.62,-0.05);ant2.rotation.z=-0.5;
-  // 尾部の4枚フィン
-  const fins=[];
-  for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.85,0.85),_tsarFinMat.clone());const a=i*Math.PI/2;f.position.set(Math.cos(a)*0.78,0.78,Math.sin(a)*0.78);f.rotation.y=-a;fins.push(f);}
-  root.add(body,noseCone,tailCone,panel,emblem,warn,nose,ant1,ant2,...fins);
-  markShadowCaster(root);
-  return{root,warn,nose};
+  const built=BombArt.tsar();
+  markShadowCaster(built.root);
+  return built;
+}
+function _tsarRestOnGround(b,groundY){
+  b.root.rotation.z=0;
+  b.root.position.y=groundY+1+1.31*b.root.scale.y;
 }
 const _tsarAimGeo=new THREE.RingGeometry(2.6,3.4,28);
 const _tsarAimMat=new THREE.MeshBasicMaterial({color:0xff2200,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false});
@@ -494,8 +464,6 @@ const ShockwaveController={
 // ══════════════════════════════════════════════════════════════════════════
 // MushroomCloudEffect: 専用キノコ雲＋煙柱（軽量・寿命付き・遠距離はLODで簡略）
 // ══════════════════════════════════════════════════════════════════════════
-const _tsarCloudGeo=new THREE.SphereGeometry(1,12,9);
-const _tsarStemGeo=new THREE.CylinderGeometry(0.55,0.9,1,10,1,true);
 // 規模スケールが CATASTROPHE(2000%)/EXTINCTION(3000%) 帯のときはキノコ雲を
 // 大きく・長く残す（3000%の巨大さを、画面に映る範囲だけでも伝えるための軽量演出）。
 function _tsarCloudScaleFactor(){
@@ -509,10 +477,10 @@ const MushroomCloudEffect={
     const d=Math.hypot(P.x-cx,P.z-cz),far=d>120;
     const m=_tsarCloudScaleFactor();
     const grp=new THREE.Group();grp.position.set(cx,cy,cz);
-    const stemMat=new THREE.MeshBasicMaterial({color:0x30271f,transparent:true,opacity:.72,depthWrite:false});
-    const capMat=new THREE.MeshBasicMaterial({color:0x4a3b2c,transparent:true,opacity:.82,depthWrite:false});
-    const stem=new THREE.Mesh(_tsarStemGeo,stemMat);stem.scale.set(3*m,8*m,3*m);stem.position.y=4;
-    const cap=new THREE.Mesh(_tsarCloudGeo,capMat);cap.scale.set(6*m,3.4*m,6*m);cap.position.y=10;
+    const stem=BlastArt.mesh('column'),cap=BlastArt.mesh('cloud');
+    const stemMat=stem.material,capMat=cap.material;
+    stem.scale.set(3*m,10*m,3*m);stem.position.y=5*m;
+    cap.scale.set(6*m,3.4*m,6*m);cap.position.y=10*m;
     grp.add(stem,cap);
     let light=null;
     if(!far&&!isTouch){light=new THREE.PointLight(0xff6622,3,60*m);light.position.y=9;grp.add(light);}
@@ -523,8 +491,9 @@ const MushroomCloudEffect={
     for(let i=this.active.length-1;i>=0;i--){
       const c=this.active[i];c.t+=dt;const q=c.t/c.life,m=c.m||1;
       // 上昇＋横拡散
-      c.cap.position.y=10+q*22*m;c.cap.scale.set((6+q*10)*m,(3.4+q*2)*m,(6+q*10)*m);
-      c.stem.scale.set((3+q*1.5)*m,(8+q*14)*m,(3+q*1.5)*m);c.stem.position.y=4+q*11*m;
+      const height=(10+q*22)*m;
+      c.cap.position.y=height;c.cap.scale.set((6+q*10)*m,(3.4+q*2)*m,(6+q*10)*m);
+      c.stem.scale.set((3+q*1.5)*m,height,(3+q*1.5)*m);c.stem.position.y=height*.5;
       c.grp.rotation.y+=dt*0.15;
       c.capMat.opacity=.82*Math.max(0,1-q);c.stemMat.opacity=.72*Math.max(0,1-q*1.1);
       if(c.light)c.light.intensity=3*Math.max(0,1-q*2.2);
@@ -605,9 +574,11 @@ function _tsarSpawnEntity(sx,sy,sz,vx,vy,vz,state){
   built.root.position.set(sx,sy,sz);scene.add(built.root);
   let aim=null;
   if(state==='falling'){aim=new THREE.Mesh(_tsarAimGeo,_tsarAimMat.clone());aim.rotation.x=-Math.PI/2;scene.add(aim);}
-  _tsarBombs.push({root:built.root,warn:built.warn,nose:built.nose,aim,
+  const bomb={root:built.root,warn:built.warn,nose:built.nose,aim,
     x:sx,y:sy,z:sz,px:sx,py:sy,pz:sz,vx,vy,vz,spin:Math.random()*Math.PI*2,age:0,
-    state,fuse:TsarBombaConfig.fuseTime,beepT:0});
+    state,fuse:TsarBombaConfig.fuseTime,beepT:0};
+  if(state==='fuse')_tsarRestOnGround(bomb,Math.floor(sy-1));
+  _tsarBombs.push(bomb);
 }
 
 function _tsarBombSweep(b){
@@ -646,6 +617,7 @@ function updateTsarBomba(dt){
         b.impactY=hit?hit.y:Math.floor(surfaceHeightAt(b.impactX,b.impactZ));
         b.y=b.impactY+1.0;b.root.position.set(b.x,b.y,b.z);
         b.state='fuse';b.fuse=C.fuseTime;b.beepT=0;
+        _tsarRestOnGround(b,b.impactY);
         if(b.aim){scene.remove(b.aim);b.aim.material.dispose();b.aim=null;}
         _tsarStartFuseFx(b);
       }
@@ -662,6 +634,7 @@ function updateTsarBomba(dt){
       if(b.warn)b.warn.visible=Math.floor(performance.now()/(90+frac*180))%2===0;
       if(b.nose)b.nose.material.opacity=0.5+Math.abs(Math.sin(b.age*10))*0.5;
       const pulse=1+Math.sin(performance.now()*(.012+(1-frac)*.03))*(.03+(1-frac)*.05);b.root.scale.setScalar(pulse);
+      _tsarRestOnGround(b,b.impactY);
       if(b.fuse<=0){
         const ix=b.impactX!=null?b.impactX:Math.floor(b.x),iy=b.impactY!=null?b.impactY:Math.floor(b.y),iz=b.impactZ!=null?b.impactZ:Math.floor(b.z);
         scene.remove(b.root);disposeObject3D(b.root);_tsarBombs.splice(i,1);
@@ -778,7 +751,7 @@ function updateTsarBombBtn(){
   const has=isCreative()||(inv.tsarBomba|0)>0;
   const show=!isDesktop&&gs.running&&has;
   btn.style.display=show?'':'none';
-  if(show){const n=isCreative()?'∞':(inv.tsarBomba|0);btn.innerHTML='<span class="aIcon">☢</span><span class="aLabel">TSAR '+n+'</span>';}
+  if(show){const n=isCreative()?'∞':(inv.tsarBomba|0);btn.querySelector('.aLabel').textContent='TSAR '+n;}
 }
 
 // ══════════════════════════════════════════════════════════════════════════
