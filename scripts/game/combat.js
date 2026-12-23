@@ -77,9 +77,15 @@ const MEAT_SCORE=25;
 const MOB_RESPAWN_INTERVAL=60;
 let mobRespawnT=MOB_RESPAWN_INTERVAL;
 let projectiles=[];
-const arrowGeo=new THREE.BoxGeometry(.12,.12,.5);const arrowMat=new THREE.MeshBasicMaterial({color:0xddaa44});const diamondArrowMat=new THREE.MeshBasicMaterial({color:0x00e5ff});
-const fireArrowMat=new THREE.MeshBasicMaterial({color:0xff7722});const iceArrowMat=new THREE.MeshBasicMaterial({color:0xaaeeff});
-const staffOrbGeo=new THREE.OctahedronGeometry(.22,0);const staffOrbMat=new THREE.MeshBasicMaterial({color:0x88ffff});
+// 手に持つ矢と実際に消費する矢を同じ規則で決める。
+function loadedArrowMode(){
+  if(isCreative())return arrowMode;
+  if(arrowMode==='fire'&&inv.fireArrow>0)return 'fire';
+  if(arrowMode==='ice'&&inv.iceArrow>0)return 'ice';
+  if(inv.arrow>0)return 'normal';
+  if(inv.fireArrow>0)return 'fire';
+  return inv.iceArrow>0?'ice':'empty';
+}
 // エンチャント込みの実効ダメージ / 射程
 function wDmg(w){return w.dmg+enchants.atk;}
 function wRange(w){return w.range*(1+enchants.rng*.15);}
@@ -100,8 +106,8 @@ function applyMeleeEnchants(target,isBoss){
   if(enchants.fire){if(isBoss)igniteBoss();else igniteEnemy(target);}
   if(enchants.frost){if(isBoss)chillBoss();else chillEnemy(target);}
 }
-function fireStaff(){const dir=new THREE.Vector3();camera.getWorldDirection(dir);const m=new THREE.Mesh(staffOrbGeo,staffOrbMat.clone());const sx=P.x,sy=P.y+1.5,sz=P.z;m.position.set(sx,sy,sz);scene.add(m);projectiles.push({mesh:m,x:sx,y:sy,z:sz,dx:dir.x*70,dy:dir.y*70,dz:dir.z*70,life:2.5,dmg:wDmg(WEAPONS[5]),staff:true});}
-function fireArrow(mode){const dir=new THREE.Vector3();camera.getWorldDirection(dir);const isDiamond=hasDiamondBow;const am=mode==='fire'?fireArrowMat:mode==='ice'?iceArrowMat:isDiamond?diamondArrowMat:arrowMat;const m=new THREE.Mesh(arrowGeo,am.clone());const sx=P.x,sy=P.y+1.5,sz=P.z;m.position.set(sx,sy,sz);m.lookAt(sx+dir.x,sy+dir.y,sz+dir.z);scene.add(m);const spd=isDiamond?55:35;const life=isDiamond?2.4:1.8;projectiles.push({mesh:m,x:sx,y:sy,z:sz,dx:dir.x*spd,dy:dir.y*spd,dz:dir.z*spd,life,dmg:wDmg(WEAPONS[3])+(mode==='fire'?1:0),diamond:isDiamond,fireA:mode==='fire',iceA:mode==='ice'});}
+function fireStaff(){const dir=new THREE.Vector3();camera.getWorldDirection(dir);const m=WeaponArt.projectile('orb',true);const sx=P.x,sy=P.y+1.5,sz=P.z;m.position.set(sx,sy,sz);scene.add(m);projectiles.push({mesh:m,x:sx,y:sy,z:sz,dx:dir.x*70,dy:dir.y*70,dz:dir.z*70,life:2.5,dmg:wDmg(WEAPONS[5]),staff:true});}
+function fireArrow(mode){const dir=new THREE.Vector3();camera.getWorldDirection(dir);const isDiamond=hasDiamondBow;const m=WeaponArt.projectile(mode,isDiamond);const sx=P.x,sy=P.y+1.5,sz=P.z;m.position.set(sx,sy,sz);m.lookAt(sx+dir.x,sy+dir.y,sz+dir.z);scene.add(m);const spd=isDiamond?55:35;const life=isDiamond?2.4:1.8;projectiles.push({mesh:m,x:sx,y:sy,z:sz,dx:dir.x*spd,dy:dir.y*spd,dz:dir.z*spd,life,dmg:wDmg(WEAPONS[3])+(mode==='fire'?1:0),diamond:isDiamond,fireA:mode==='fire',iceA:mode==='ice'});}
 const bossArrowGeo=new THREE.BoxGeometry(.2,.2,.7);
 function fireBossArrow(bx,by,bz,tx,ty,tz,dmgVal){const dx=tx-bx,dy=ty-by,dz=tz-bz,l=Math.hypot(dx,dy,dz)||1;const m=new THREE.Mesh(bossArrowGeo,new THREE.MeshBasicMaterial({color:0xff3300}));m.position.set(bx,by,bz);scene.add(m);projectiles.push({mesh:m,x:bx,y:by,z:bz,dx:(dx/l)*22,dy:(dy/l)*22,dz:(dz/l)*22,life:2.5,dmg:dmgVal,isBossArrow:true});}
 

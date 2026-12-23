@@ -528,44 +528,46 @@ const armMesh=_hbox(.14,.14,.42,[leather,leather,glove,leather,leather,leather],
 armMesh.rotation.set(.25,-.15,0);
 handGroup.add(armMesh);
 let heldRoot=null,heldKey='';
-function _buildHeld(){
-  const root=new THREE.Group();
-  if(weaponIdx===1){ // sword
-    const blade=_hmat(hasDiamondSword?0x59e0ff:0xcfd6dd,hasDiamondSword?{emissive:0x1188aa,emissiveIntensity:.5}:null);
-    root.add(_hbox(.05,.11,.05,_hmat(0x6b4a2f),0,-.1,0));   // grip
-    root.add(_hbox(.15,.035,.05,_hmat(0x9a7a4f),0,-.03,0)); // guard
-    root.add(_hbox(.055,.42,.028,blade,0,.2,0));            // blade
-    root.rotation.set(-.5,.15,-.25);
-  }else if(weaponIdx===2){ // hammer
-    const head=_hmat(hasDiamondHammer?0x59e0ff:0x8a8f98,hasDiamondHammer?{emissive:0x1188aa,emissiveIntensity:.4}:null);
-    root.add(_hbox(.05,.44,.05,_hmat(0x6b4a2f),0,.03,0));
-    root.add(_hbox(.24,.13,.13,head,0,.28,0));
-    root.rotation.set(-.5,.1,-.2);
-  }else if(weaponIdx===3){ // bow
-    const wood=_hmat(hasDiamondBow?0x2fbbd8:0x6b4a2f);
-    root.add(_hbox(.04,.2,.05,wood,0,.17,.045));
-    root.add(_hbox(.04,.16,.05,wood,0,0,0));
-    root.add(_hbox(.04,.2,.05,wood,0,-.17,.045));
-    root.add(_hbox(.012,.5,.012,_hmat(0xeeeeee),0,0,.09)); // string
-    root.rotation.set(0,-.5,-.15);
-  }else if(weaponIdx===4){ // magic
-    root.add(_hbox(.045,.4,.045,_hmat(0x4a2c66),0,.05,0));
-    root.add(_hmesh(new THREE.OctahedronGeometry(.075,0),_hmat(0xff66ff,{emissive:0xaa22aa,emissiveIntensity:.8}),0,.3,0));
-    root.rotation.set(-.4,0,-.15);
-  }else if(weaponIdx===5){ // diamond staff
-    root.add(_hbox(.045,.46,.045,_hmat(0x1b3a4a),0,.05,0));
-    root.add(_hmesh(new THREE.OctahedronGeometry(.085,0),_hmat(0x88ffff,{emissive:0x00ccee,emissiveIntensity:1.2}),0,.33,0));
-    root.rotation.set(-.4,0,-.15);
-  } // fist: arm only
-  root.position.set(0,.03,-.07);
-  return root;
+function _heldKind(){
+  switch(weaponIdx){
+    case 1:return hasDiamondSword?'diamondSword':hasIronSword?'ironSword':'sword';
+    case 2:return hasDiamondHammer?'diamondHammer':'hammer';
+    case 3:return hasDiamondBow?'diamondBow':'bow';
+    case 4:return 'magic';
+    case 5:return 'diamondStaff';
+    default:return 'fist';
+  }
 }
 function _refreshHeld(){
-  const key=weaponIdx+'|'+WEAPONS[weaponIdx].name;
+  const kind=_heldKind();
+  const bow=weaponIdx===3;
+  const mode=bow?loadedArrowMode():'normal';
+  const fire=!bow&&weaponIdx!==5&&enchants.fire;
+  const frost=!bow&&weaponIdx!==5&&enchants.frost;
+  const key=kind+'|'+mode+'|'+fire+'|'+frost;
   if(key===heldKey)return;
   heldKey=key;
-  if(heldRoot){handGroup.remove(heldRoot);heldRoot.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}
-  heldRoot=_buildHeld();handGroup.add(heldRoot);
+  if(heldRoot){
+    handGroup.remove(heldRoot);
+    disposeObject3D(heldRoot);
+  }
+  heldRoot=WeaponArt.make(kind,fire,frost,mode);
+  WeaponArt.firstPerson(heldRoot);
+  handGroup.add(heldRoot);
+}
+function poseWeapon(swing){
+  const narrow=THREE.MathUtils.clamp((1.26-camera.aspect)*1.38,0,1);
+  const bow=weaponIdx===3;
+  if(weaponIdx===0){
+    heldRoot.position.set(.043,-.01,-.039);
+    heldRoot.rotation.copy(armMesh.rotation);
+    return;
+  }
+  heldRoot.scale.setScalar(1-.27*narrow);
+  heldRoot.position.set(.018,.021,-.064);
+  const roll=bow?-.18:weaponIdx===1?-.266:weaponIdx===2?-.128:-.15;
+  heldRoot.rotation.set(bow?-.12:-.32,bow?-.68:-.37,roll*(1-narrow)+swing*.38);
+  WeaponArt.animate(heldRoot,handT,swing);
 }
 let handT=0,walkPhase=0,swingT=0,_lastStep=0;
 function triggerHandSwing(){swingT=1;}
@@ -641,7 +643,13 @@ function updateHand(dt,moving,sprinting){
     -.7);
   if(swingT>0)swingT=Math.max(0,swingT-dt*4.5);
   const s=swingT>0?Math.sin((1-swingT)*Math.PI):0; // quick forward arc
-  handGroup.rotation.set(-s*.7,s*.3,0);
+  const ranged=weaponIdx>=3;
+  handGroup.rotation.set(-s*(ranged ? .18 : .7),s*(ranged ? .06 : .3),0);
+  if(weaponIdx===3){
+    handGroup.position.y+=.102;
+    handGroup.position.x-=.036;
+  }
+  poseWeapon(s);
   handGroup.position.z=-.7-s*.12;
   handGroup.position.y-=s*.04;
   // offhand block: mirrored on the left, bobs in antiphase, swings on place
