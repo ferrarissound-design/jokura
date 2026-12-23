@@ -70,18 +70,9 @@ function updateChestInfo(){
   $chestInfo.classList.add('show');
 }
 
-const _chestGeo=new THREE.BoxGeometry(.9,.7,.7);
-const _chestMatBody=new THREE.MeshStandardMaterial({color:0x6d3a1e,roughness:.85});
-const _chestMatLid=new THREE.MeshStandardMaterial({color:0x8b4a25,roughness:.8});
-const _chestMatLock=new THREE.MeshStandardMaterial({color:0xd4a96a,roughness:.4,metalness:.5});
 function makeChestMesh(){
-  const root=new THREE.Object3D();
-  const body=new THREE.Mesh(_chestGeo,_chestMatBody.clone());body.position.y=.35;
-  const lid=new THREE.Mesh(new THREE.BoxGeometry(.9,.2,.7),_chestMatLid.clone());lid.position.y=.75;
-  const lock=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.08),_chestMatLock.clone());lock.position.set(0,.72,.36);
-  const lineM=new THREE.MeshBasicMaterial({color:0x4a2510});
-  const lh=new THREE.Mesh(new THREE.BoxGeometry(.92,.06,.72),lineM);lh.position.y=.52;
-  root.add(body,lid,lock,lh);markShadowCaster(root);return root;
+  const root=VillageArt.prop('chest');
+  markShadowCaster(root);return root;
 }
 function placeChest(){
   if(!gs.running)return;if(chestCount<=0){showBonus('チェストがない！');return;}
@@ -120,23 +111,9 @@ let bedCount=0;
 const $bedLabel=document.getElementById('invBed');
 function updateBedHUD(){if($bedLabel)$bedLabel.textContent='🛏 BED: '+bedCount;}
 
-const _bedGeos={
-  base:new THREE.BoxGeometry(1.0,.3,1.8),mat:new THREE.BoxGeometry(.98,.25,1.75),
-  pillow:new THREE.BoxGeometry(.7,.18,.45),leg:new THREE.BoxGeometry(.12,.25,.12),
-};
-const _bedMats={
-  wood:new THREE.MeshStandardMaterial({color:0x6d3a1e,roughness:.85}),
-  sheet:new THREE.MeshStandardMaterial({color:0xeeeeff,roughness:.9}),
-  pillow:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.8}),
-};
 function makeBedMesh(){
-  const root=new THREE.Object3D();
-  const base=new THREE.Mesh(_bedGeos.base,_bedMats.wood.clone());base.position.y=.15;
-  const mat=new THREE.Mesh(_bedGeos.mat,_bedMats.sheet.clone());mat.position.y=.31;
-  const pillow=new THREE.Mesh(_bedGeos.pillow,_bedMats.pillow.clone());pillow.position.set(0,.42,.62);
-  const legPos=[[-0.42,-.12,.82],[.42,-.12,.82],[-.42,-.12,-.82],[.42,-.12,-.82]];
-  const legs=legPos.map(([x,y,z])=>{const l=new THREE.Mesh(_bedGeos.leg,_bedMats.wood.clone());l.position.set(x,y,z);return l;});
-  root.add(base,mat,pillow,...legs);markShadowCaster(root);return root;
+  const root=VillageArt.prop('bed');
+  markShadowCaster(root);return root;
 }
 function placeBed(){
   if(!gs.running)return;if(bedCount<=0){showBonus('ベッドがない！');return;}
@@ -187,20 +164,8 @@ let trophyCount=0;
 const $trophyLabel=document.getElementById('invTrophy');
 function updateTrophyHUD(){if($trophyLabel)$trophyLabel.textContent='🏆 DRAGON STATUE: '+trophyCount;}
 function makeTrophyMesh(){
-  const root=new THREE.Object3D();
-  const bMat=new THREE.MeshStandardMaterial({color:0x1b2838,roughness:.3,emissive:0x001525,emissiveIntensity:.6});
-  const cMat=new THREE.MeshStandardMaterial({color:0x00b4d8,emissive:0x00e5ff,emissiveIntensity:1.4,roughness:.1});
-  const pedMat=new THREE.MeshStandardMaterial({color:0x2a2e3d,roughness:.75});
-  const ped=new THREE.Mesh(new THREE.BoxGeometry(.7,.14,.7),pedMat);ped.position.y=.07;
-  const body=new THREE.Mesh(new THREE.BoxGeometry(.34,.38,.28),bMat.clone());body.position.y=.34;
-  const head=new THREE.Mesh(new THREE.BoxGeometry(.19,.17,.21),bMat.clone());head.position.set(0,.60,.05);
-  const snout=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.14),bMat.clone());snout.position.set(0,.57,.19);
-  const wingL=new THREE.Mesh(new THREE.BoxGeometry(.07,.26,.20),cMat.clone());wingL.position.set(-.27,.44,0);wingL.rotation.z=.38;
-  const wingR=new THREE.Mesh(new THREE.BoxGeometry(.07,.26,.20),cMat.clone());wingR.position.set(.27,.44,0);wingR.rotation.z=-.38;
-  const core=new THREE.Mesh(new THREE.OctahedronGeometry(.09,0),cMat.clone());core.position.set(0,.37,.16);
-  root.add(ped,body,head,snout,wingL,wingR,core);
-  markShadowCaster(root);
-  return root;
+  const root=VillageArt.prop('trophy');
+  markShadowCaster(root);return root;
 }
 function placeTrophy(){
   if(!gs.running)return;if(trophyCount<=0){showBonus('ドラゴン像がない！クラフトしよう');return;}
@@ -222,14 +187,8 @@ let enchTableCount=0;
 const $enchTableLabel=document.getElementById('invEnchantTable');
 function updateEnchTableHUD(){if($enchTableLabel)$enchTableLabel.textContent='⚒ ENCHANT TABLE: '+enchTableCount;}
 function makeEnchTableMesh(){
-  const root=new THREE.Object3D();
-  const baseMat=new THREE.MeshStandardMaterial({color:0x2a2e3d,roughness:.7});
-  const topMat=new THREE.MeshStandardMaterial({color:0x1b2838,roughness:.3,emissive:0x7a3bd6,emissiveIntensity:.7});
-  const gemMat=new THREE.MeshStandardMaterial({color:0xb388ff,emissive:0xaa66ff,emissiveIntensity:1.6,roughness:.1});
-  const base=new THREE.Mesh(new THREE.BoxGeometry(.85,.55,.85),baseMat);base.position.y=.28;
-  const top=new THREE.Mesh(new THREE.BoxGeometry(.95,.16,.95),topMat);top.position.y=.63;
-  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.14,0),gemMat);gem.position.y=.92;
-  root.add(base,top,gem);markShadowCaster(root);return root;
+  const root=VillageArt.prop('altar');
+  markShadowCaster(root);return root;
 }
 function placeEnchTable(){
   if(!gs.running)return;if(enchTableCount<=0){showBonus('強化台がない！クラフトしよう');return;}
@@ -252,15 +211,8 @@ let furnaceCount=0;
 const $furnaceLabel=document.getElementById('invFurnace');
 function updateFurnaceHUD(){if($furnaceLabel)$furnaceLabel.textContent='🔥 FURNACE: '+furnaceCount;}
 function makeFurnaceMesh(){
-  const root=new THREE.Object3D();
-  const stoneMat=new THREE.MeshStandardMaterial({color:0x6f7680,roughness:.9});
-  const darkMat=new THREE.MeshStandardMaterial({color:0x1c1c22,roughness:.95});
-  const emberMat=new THREE.MeshStandardMaterial({color:0xff5a1e,emissive:0xff6a22,emissiveIntensity:1.5,roughness:.4});
-  const body=new THREE.Mesh(new THREE.BoxGeometry(.9,.9,.9),stoneMat);body.position.y=.45;
-  const mouth=new THREE.Mesh(new THREE.BoxGeometry(.5,.34,.1),darkMat);mouth.position.set(0,.3,.43);
-  const ember=new THREE.Mesh(new THREE.BoxGeometry(.34,.14,.06),emberMat);ember.position.set(0,.22,.45);
-  const top=new THREE.Mesh(new THREE.BoxGeometry(.96,.1,.96),darkMat.clone());top.position.y=.95;
-  root.add(body,mouth,ember,top);markShadowCaster(root);return root;
+  const root=VillageArt.prop('furnace');
+  markShadowCaster(root);return root;
 }
 function placeFurnace(){
   if(!gs.running)return;if(furnaceCount<=0){showBonus('かまどがない！クラフトしよう');return;}
@@ -281,20 +233,9 @@ function resetFurnaces(){for(const f of furnaces)scene.remove(f.mesh);furnaces=[
 // stage2（成熟）で収穫すると小麦とたまに種が手に入るが、畑自体は消えるので再度植える必要がある。
 let farmPlots=[];
 const CROP_STAGE_T=[20,45]; // 経過秒数のしきい値：stage1へ20秒、stage2（成熟）へ45秒
-const _farmSoilGeo=new THREE.BoxGeometry(.94,.1,.94);
-const _farmSoilMat=new THREE.MeshStandardMaterial({color:0x4a3320,roughness:.95});
-const _cropStageGeos=[new THREE.BoxGeometry(.16,.22,.16),new THREE.BoxGeometry(.22,.42,.22),new THREE.BoxGeometry(.28,.62,.28)];
-const _cropStageMats=[
-  new THREE.MeshStandardMaterial({color:0x5fae3c,roughness:.85}),
-  new THREE.MeshStandardMaterial({color:0x9dbb3a,roughness:.85}),
-  new THREE.MeshStandardMaterial({color:0xe0c04a,roughness:.8,emissive:0x332200,emissiveIntensity:.15}),
-];
 function makeFarmMesh(stage){
-  const root=new THREE.Object3D();
-  const soil=new THREE.Mesh(_farmSoilGeo,_farmSoilMat.clone());soil.position.y=.05;
-  const geo=_cropStageGeos[stage];
-  const crop=new THREE.Mesh(geo,_cropStageMats[stage].clone());crop.position.y=.1+geo.parameters.height/2;
-  root.add(soil,crop);markShadowCaster(root);return root;
+  const root=VillageArt.prop('farm',stage);
+  markShadowCaster(root);return root;
 }
 function _cropNearby(){return farmPlots.some(f=>{if(f.stage<2)return false;const dx=f.x+.5-P.x,dz=f.z+.5-P.z,dy=f.y+.3-(P.y+.8);return Math.hypot(dx,dy,dz)<2.3;});}
 function plantSeed(){
@@ -342,95 +283,19 @@ function resetFarmPlots(){for(const f of farmPlots)scene.remove(f.mesh);farmPlot
 
 // ═══ MOBS（豚・羊・鶏） ═══
 const mobs=[];const MAX_MOBS=15;let meat=0;
-const _pigGeos={body:new THREE.BoxGeometry(.9,.65,.6),head:new THREE.BoxGeometry(.58,.52,.52),leg:new THREE.BoxGeometry(.2,.45,.2),nose:new THREE.BoxGeometry(.26,.18,.08),eye:new THREE.BoxGeometry(.09,.09,.05)};
-const _pigMatBase={body:new THREE.MeshStandardMaterial({color:0xf4a9a8,roughness:.9}),leg:new THREE.MeshStandardMaterial({color:0xe8968f,roughness:.9}),nose:new THREE.MeshStandardMaterial({color:0xf08080,roughness:.8}),eye:new THREE.MeshBasicMaterial({color:0x111111})};
-function makePigMesh(){
-  const root=new THREE.Object3D();
-  const body=new THREE.Mesh(_pigGeos.body,_pigMatBase.body.clone());body.position.y=.32;
-  const head=new THREE.Mesh(_pigGeos.head,_pigMatBase.body.clone());head.position.set(0,.68,.34);
-  const nose=new THREE.Mesh(_pigGeos.nose,_pigMatBase.nose.clone());nose.position.set(0,-.08,.27);head.add(nose);
-  const eyeL=new THREE.Mesh(_pigGeos.eye,_pigMatBase.eye.clone());eyeL.position.set(-.16,.07,.27);head.add(eyeL);
-  const eyeR=new THREE.Mesh(_pigGeos.eye,_pigMatBase.eye.clone());eyeR.position.set(.16,.07,.27);head.add(eyeR);
-  const legPos=[[-.25,-.06,.16],[.25,-.06,.16],[-.25,-.06,-.16],[.25,-.06,-.16]];
-  const legs=legPos.map(([x,y,z])=>{const l=new THREE.Mesh(_pigGeos.leg,_pigMatBase.leg.clone());l.position.set(x,y,z);return l;});
-  root.add(body,head,...legs);return{root,body,head,legs};
-}
-const _sheepGeos={body:new THREE.BoxGeometry(.85,.55,.65),wool:new THREE.BoxGeometry(.98,.7,.78),head:new THREE.BoxGeometry(.4,.4,.42),leg:new THREE.BoxGeometry(.18,.4,.18),eye:new THREE.BoxGeometry(.07,.07,.04)};
-const _sheepMatBase={wool:new THREE.MeshStandardMaterial({color:0xf4f4ec,roughness:1}),skin:new THREE.MeshStandardMaterial({color:0xe8c9a8,roughness:.85}),leg:new THREE.MeshStandardMaterial({color:0xcaa87e,roughness:.9}),eye:new THREE.MeshBasicMaterial({color:0x111111})};
-function makeSheepMesh(){
-  const root=new THREE.Object3D();
-  const body=new THREE.Mesh(_sheepGeos.body,_sheepMatBase.skin.clone());body.position.y=.42;
-  const wool=new THREE.Mesh(_sheepGeos.wool,_sheepMatBase.wool.clone());wool.position.y=.5;
-  const head=new THREE.Mesh(_sheepGeos.head,_sheepMatBase.skin.clone());head.position.set(0,.58,.4);
-  const eyeL=new THREE.Mesh(_sheepGeos.eye,_sheepMatBase.eye.clone());eyeL.position.set(-.12,.05,.21);head.add(eyeL);
-  const eyeR=new THREE.Mesh(_sheepGeos.eye,_sheepMatBase.eye.clone());eyeR.position.set(.12,.05,.21);head.add(eyeR);
-  const legPos=[[-.22,-.1,.16],[.22,-.1,.16],[-.22,-.1,-.16],[.22,-.1,-.16]];
-  const legs=legPos.map(([x,y,z])=>{const l=new THREE.Mesh(_sheepGeos.leg,_sheepMatBase.leg.clone());l.position.set(x,y,z);return l;});
-  root.add(body,wool,head,...legs);return{root,body,head,legs,wool};
-}
-const _chickenGeos={body:new THREE.BoxGeometry(.4,.38,.42),head:new THREE.BoxGeometry(.24,.24,.24),beak:new THREE.BoxGeometry(.12,.09,.14),wing:new THREE.BoxGeometry(.1,.28,.32),leg:new THREE.BoxGeometry(.06,.26,.06),eye:new THREE.BoxGeometry(.05,.05,.03)};
-const _chickenMatBase={body:new THREE.MeshStandardMaterial({color:0xf5f0e0,roughness:.9}),beak:new THREE.MeshStandardMaterial({color:0xe0a53c,roughness:.7}),comb:new THREE.MeshStandardMaterial({color:0xdd3344,roughness:.7}),leg:new THREE.MeshStandardMaterial({color:0xe0a53c,roughness:.8}),eye:new THREE.MeshBasicMaterial({color:0x111111})};
-function makeChickenMesh(){
-  const root=new THREE.Object3D();
-  const body=new THREE.Mesh(_chickenGeos.body,_chickenMatBase.body.clone());body.position.y=.34;
-  const head=new THREE.Mesh(_chickenGeos.head,_chickenMatBase.body.clone());head.position.set(0,.58,.16);
-  const beak=new THREE.Mesh(_chickenGeos.beak,_chickenMatBase.beak.clone());beak.position.set(0,-.03,.16);head.add(beak);
-  const comb=new THREE.Mesh(new THREE.BoxGeometry(.08,.09,.14),_chickenMatBase.comb.clone());comb.position.set(0,.15,.02);head.add(comb);
-  const eyeL=new THREE.Mesh(_chickenGeos.eye,_chickenMatBase.eye.clone());eyeL.position.set(-.09,.04,.12);head.add(eyeL);
-  const eyeR=new THREE.Mesh(_chickenGeos.eye,_chickenMatBase.eye.clone());eyeR.position.set(.09,.04,.12);head.add(eyeR);
-  const wingL=new THREE.Mesh(_chickenGeos.wing,_chickenMatBase.body.clone());wingL.position.set(-.22,.34,0);
-  const wingR=new THREE.Mesh(_chickenGeos.wing,_chickenMatBase.body.clone());wingR.position.set(.22,.34,0);
-  const legPos=[[-.1,-.15,.08],[.1,-.15,.08]];
-  const legs=legPos.map(([x,y,z])=>{const l=new THREE.Mesh(_chickenGeos.leg,_chickenMatBase.leg.clone());l.position.set(x,y,z);return l;});
-  root.add(body,head,wingL,wingR,...legs);return{root,body,head,legs};
-}
-const _wolfGeos={body:new THREE.BoxGeometry(.75,.5,.95),head:new THREE.BoxGeometry(.42,.4,.44),snout:new THREE.BoxGeometry(.2,.16,.22),ear:new THREE.BoxGeometry(.1,.16,.06),leg:new THREE.BoxGeometry(.16,.45,.16),tail:new THREE.BoxGeometry(.12,.12,.42),eye:new THREE.BoxGeometry(.07,.07,.04),collar:new THREE.BoxGeometry(.46,.1,.46)};
-const _wolfMatBase={fur:new THREE.MeshStandardMaterial({color:0x9aa0a8,roughness:.9}),furDark:new THREE.MeshStandardMaterial({color:0x6f757d,roughness:.9}),snout:new THREE.MeshStandardMaterial({color:0xd8dade,roughness:.85}),collar:new THREE.MeshStandardMaterial({color:0xdd2233,roughness:.6}),eye:new THREE.MeshBasicMaterial({color:0x111111})};
-function makeWolfMesh(){
-  const root=new THREE.Object3D();
-  const body=new THREE.Mesh(_wolfGeos.body,_wolfMatBase.fur.clone());body.position.y=.42;
-  const head=new THREE.Mesh(_wolfGeos.head,_wolfMatBase.fur.clone());head.position.set(0,.62,.5);
-  const snout=new THREE.Mesh(_wolfGeos.snout,_wolfMatBase.snout.clone());snout.position.set(0,-.08,.28);head.add(snout);
-  const earL=new THREE.Mesh(_wolfGeos.ear,_wolfMatBase.furDark.clone());earL.position.set(-.13,.26,-.05);head.add(earL);
-  const earR=new THREE.Mesh(_wolfGeos.ear,_wolfMatBase.furDark.clone());earR.position.set(.13,.26,-.05);head.add(earR);
-  const eyeL=new THREE.Mesh(_wolfGeos.eye,_wolfMatBase.eye.clone());eyeL.position.set(-.11,.06,.23);head.add(eyeL);
-  const eyeR=new THREE.Mesh(_wolfGeos.eye,_wolfMatBase.eye.clone());eyeR.position.set(.11,.06,.23);head.add(eyeR);
-  const collar=new THREE.Mesh(_wolfGeos.collar,_wolfMatBase.collar.clone());collar.position.set(0,.47,.5);collar.visible=false;
-  const tail=new THREE.Mesh(_wolfGeos.tail,_wolfMatBase.furDark.clone());tail.position.set(0,.55,-.6);tail.rotation.x=.5;
-  const legPos=[[-.2,-.08,.3],[.2,-.08,.3],[-.2,-.08,-.3],[.2,-.08,-.3]];
-  const legs=legPos.map(([x,y,z])=>{const l=new THREE.Mesh(_wolfGeos.leg,_wolfMatBase.furDark.clone());l.position.set(x,y,z);return l;});
-  root.add(body,head,collar,tail,...legs);return{root,body,head,legs,tail,collar};
-}
-const _horseGeos={body:new THREE.BoxGeometry(.7,.7,1.4),head:new THREE.BoxGeometry(.34,.5,.62),neck:new THREE.BoxGeometry(.3,.7,.34),leg:new THREE.BoxGeometry(.18,.8,.18),tail:new THREE.BoxGeometry(.14,.52,.14),mane:new THREE.BoxGeometry(.14,.6,.18),ear:new THREE.BoxGeometry(.08,.15,.06),eye:new THREE.BoxGeometry(.07,.07,.04),snout:new THREE.BoxGeometry(.24,.2,.18),saddle:new THREE.BoxGeometry(.52,.13,.55)};
-const _horseMatBase={coat:new THREE.MeshStandardMaterial({color:0xa97a55,roughness:.9}),dark:new THREE.MeshStandardMaterial({color:0x5d4433,roughness:.95}),snout:new THREE.MeshStandardMaterial({color:0xc9a582,roughness:.85}),saddle:new THREE.MeshStandardMaterial({color:0x8b3a2e,roughness:.6}),eye:new THREE.MeshBasicMaterial({color:0x111111})};
-function makeHorseMesh(){
-  const root=new THREE.Object3D();
-  const body=new THREE.Mesh(_horseGeos.body,_horseMatBase.coat.clone());body.position.y=.55;
-  const neck=new THREE.Mesh(_horseGeos.neck,_horseMatBase.coat.clone());neck.position.set(0,.95,.55);neck.rotation.x=-.3;
-  const head=new THREE.Mesh(_horseGeos.head,_horseMatBase.coat.clone());head.position.set(0,1.32,.72);
-  const snout=new THREE.Mesh(_horseGeos.snout,_horseMatBase.snout.clone());snout.position.set(0,-.1,.36);head.add(snout);
-  const earL=new THREE.Mesh(_horseGeos.ear,_horseMatBase.dark.clone());earL.position.set(-.1,.3,-.12);head.add(earL);
-  const earR=new THREE.Mesh(_horseGeos.ear,_horseMatBase.dark.clone());earR.position.set(.1,.3,-.12);head.add(earR);
-  const eyeL=new THREE.Mesh(_horseGeos.eye,_horseMatBase.eye.clone());eyeL.position.set(-.18,.08,.2);head.add(eyeL);
-  const eyeR=new THREE.Mesh(_horseGeos.eye,_horseMatBase.eye.clone());eyeR.position.set(.18,.08,.2);head.add(eyeR);
-  const mane=new THREE.Mesh(_horseGeos.mane,_horseMatBase.dark.clone());mane.position.set(0,1.12,.4);mane.rotation.x=-.3;
-  const tail=new THREE.Mesh(_horseGeos.tail,_horseMatBase.dark.clone());tail.position.set(0,.62,-.8);tail.rotation.x=.55;
-  const saddle=new THREE.Mesh(_horseGeos.saddle,_horseMatBase.saddle.clone());saddle.position.set(0,.95,-.1);saddle.visible=false;
-  const legPos=[[-.22,-.1,.5],[.22,-.1,.5],[-.22,-.1,-.5],[.22,-.1,-.5]];
-  const legs=legPos.map(([x,y,z])=>{const l=new THREE.Mesh(_horseGeos.leg,_horseMatBase.dark.clone());l.position.set(x,y,z);return l;});
-  root.add(body,neck,head,mane,tail,saddle,...legs);return{root,body,head,legs,tail,saddle};
-}
+function makeWolfMesh(){return AnimalArt.wolf();}
+function makeHorseMesh(){return AnimalArt.horse();}
 const ANIMAL_KINDS={
-  pig:{build:makePigMesh,hp:3,color:0xf4a9a8},
-  sheep:{build:makeSheepMesh,hp:4,color:0xf4f4ec},
-  chicken:{build:makeChickenMesh,hp:2,color:0xf5f0e0},
+  pig:{build:AnimalArt.pig,hp:3,color:0xf4a9a8},
+  sheep:{build:AnimalArt.sheep,hp:4,color:0xf4f4ec},
+  chicken:{build:AnimalArt.chicken,hp:2,color:0xf5f0e0},
   wolf:{build:makeWolfMesh,hp:6,color:0x9aa0a8},
   horse:{build:makeHorseMesh,hp:8,color:0xa97a55},
 };
 function createAnimal(wx,wz,kind='pig'){
   if(mobs.length>=MAX_MOBS)return;
   const def=ANIMAL_KINDS[kind]||ANIMAL_KINDS.pig;
-  const h=getHeight(Math.floor(wx),Math.floor(wz));const built=def.build();built.root.position.set(wx,h+1.05,wz);markShadowCaster(built.root);scene.add(built.root);
+  const h=getHeight(Math.floor(wx),Math.floor(wz));const built=def.build();built.root.position.set(wx,h+1.5,wz);markShadowCaster(built.root);scene.add(built.root);
   const mob={kind,root:built.root,body:built.body,head:built.head,legs:built.legs,hp:def.hp,maxHp:def.hp,velY:0,onGround:false,wanderAngle:Math.random()*Math.PI*2,wanderT:0,hitFlash:0,oinkT:2+Math.random()*5,dead:false};
   if(kind==='sheep'){mob.wool=built.wool;mob.sheared=false;mob.regrowT=0;}
   if(kind==='chicken')mob.eggT=15+Math.random()*15;
@@ -488,6 +353,10 @@ function layEgg(x,y,z){
   const m=new THREE.Mesh(itemGeo,mat);m.position.set(x,y,z);scene.add(m);
   items.push({mesh:m,mat,info:EGG_ITEM,x,y,z,time:0});
 }
+// 足元を基準に、静止したときは歩行ポーズを解除する。
+function poseAnimal(animal,stride){
+  animal.legs.forEach((leg,i)=>{leg.rotation.x=i%2?-stride:stride;});
+}
 function updateMobs(dt){
   const FLEE_DIST=6,WANDER_SPD=1.4,FLEE_SPD=4.2;const swing=Math.sin(Date.now()*.006)*.35;
   for(let i=mobs.length-1;i>=0;i--){
@@ -501,7 +370,7 @@ function updateMobs(dt){
     const kFleeDist=mob.kind==='chicken'?8:FLEE_DIST,kFleeSpd=mob.kind==='chicken'?5.2:FLEE_SPD,kWanderSpd=mob.kind==='chicken'?1.7:WANDER_SPD;
     mob.velY-=GRAV*dt;const fy=mp.y-.5;const ny=fy+mob.velY*dt;
     if(!overlaps(mp.x,ny,mp.z,.38,.95)){mp.y=ny+.5;mob.onGround=false;}else{if(mob.velY<0)mob.onGround=true;mob.velY=0;}
-    if(mp.y<-10){const rh=getHeight(Math.floor(mp.x),Math.floor(mp.z));mp.y=rh+1.05;mob.velY=0;continue;}
+    if(mp.y<-10){const rh=getHeight(Math.floor(mp.x),Math.floor(mp.z));mp.y=rh+1.5;mob.velY=0;continue;}
     let moveX=0,moveZ=0;
     if(mob.kind==='wolf'&&dist<9){
       // オオカミは逃げない：肉を持っていると寄ってくる（おねだり）
@@ -519,7 +388,7 @@ function updateMobs(dt){
     else{mob.wanderT-=dt;if(mob.wanderT<=0){mob.wanderAngle+=(Math.random()-.5)*Math.PI;mob.wanderT=1.5+Math.random()*2;}moveX=Math.sin(mob.wanderAngle)*kWanderSpd;moveZ=Math.cos(mob.wanderAngle)*kWanderSpd;mob.root.rotation.y=mob.wanderAngle;}
     const nx2=mp.x+moveX*dt;if(!overlaps(nx2,fy,mp.z,.38,.95))mp.x=nx2;
     const nz2=mp.z+moveZ*dt;if(!overlaps(mp.x,fy,nz2,.38,.95))mp.z=nz2;
-    const moving=Math.abs(moveX)+Math.abs(moveZ)>.1;if(moving&&mob.legs){for(let li=0;li<mob.legs.length;li++){mob.legs[li].rotation.x=(li%2===0?1:-1)*swing;}}
+    poseAnimal(mob,Math.abs(moveX)+Math.abs(moveZ)>.1?swing:0);
   }
 }
 
@@ -574,7 +443,7 @@ function spawnPetAtPlayer(hp,downT){
   removePet();
   const built=makeWolfMesh();
   const h=getHeight(Math.floor(P.x+1),Math.floor(P.z+1));
-  built.root.position.set(P.x+1,Math.max(P.y+.5,h+1.05),P.z+1);
+  built.root.position.set(P.x+1,Math.max(P.y+.5,h+1.5),P.z+1);
   markShadowCaster(built.root);scene.add(built.root);
   built.collar.visible=true;
   pet=_makePetState(built,hp,downT);
@@ -624,7 +493,7 @@ function updatePet(dt){
   const nx=pp.x+moveX*dt;if(!overlaps(nx,pp.y-.5,pp.z,.38,.95))pp.x=nx;
   const nz=pp.z+moveZ*dt;if(!overlaps(pp.x,pp.y-.5,nz,.38,.95))pp.z=nz;
   const moving=Math.abs(moveX)+Math.abs(moveZ)>.1;
-  if(moving&&pet.legs){const swing=Math.sin(Date.now()*.008)*.45;for(let li=0;li<pet.legs.length;li++)pet.legs[li].rotation.x=(li%2===0?1:-1)*swing;}
+  poseAnimal(pet,moving?Math.sin(Date.now()*.008)*.45:0);
   if(pet.tail)pet.tail.rotation.y=Math.sin(Date.now()*.006)*(moving?.25:.5);
 }
 
@@ -675,7 +544,7 @@ function spawnHorseAtPlayer(mnt){
   removeHorse();
   const built=makeHorseMesh();
   const h=getHeight(Math.floor(P.x+1),Math.floor(P.z-1));
-  built.root.position.set(P.x+1,Math.max(P.y+.5,h+1.05),P.z-1);
+  built.root.position.set(P.x+1,Math.max(P.y+.5,h+1.5),P.z-1);
   markShadowCaster(built.root);scene.add(built.root);
   built.saddle.visible=true;
   horse=_makeHorseState(built);
@@ -693,7 +562,7 @@ function updateHorse(dt){
     if(movedDist>0.01){
       horse.walkT+=dt*(6+movedDist*8);
       const sw=Math.sin(horse.walkT)*.6;
-      for(let li=0;li<horse.legs.length;li++)horse.legs[li].rotation.x=(li%2===0?1:-1)*sw;
+      poseAnimal(horse,sw);
     }else{
       for(const l of horse.legs)l.rotation.x*=.8;
     }
@@ -717,7 +586,7 @@ function updateHorse(dt){
   const nx=hp2.x+moveX*dt;if(!overlaps(nx,hp2.y-.5,hp2.z,.38,.95))hp2.x=nx;
   const nz=hp2.z+moveZ*dt;if(!overlaps(hp2.x,hp2.y-.5,nz,.38,.95))hp2.z=nz;
   const moving=Math.abs(moveX)+Math.abs(moveZ)>.1;
-  if(moving){const sw=Math.sin(Date.now()*.008)*.45;for(let li=0;li<horse.legs.length;li++)horse.legs[li].rotation.x=(li%2===0?1:-1)*sw;}
+  poseAnimal(horse,moving?Math.sin(Date.now()*.008)*.45:0);
   if(horse.tail)horse.tail.rotation.y=Math.sin(Date.now()*.006)*(moving?.25:.45);
 }
 
@@ -729,33 +598,10 @@ function updateHorse(dt){
 let merchant=null; // {root,head,armL,armR,baseY,bobT,life,stockLeft:[...]}
 const MERCHANT_LIFE=180;
 let merchantSpawnT=60+Math.random()*60;
-const _merchantGeos={
-  robe:new THREE.BoxGeometry(.62,1.0,.5),head:new THREE.BoxGeometry(.34,.34,.34),
-  hood:new THREE.BoxGeometry(.4,.22,.42),arm:new THREE.BoxGeometry(.16,.55,.16),
-  pack:new THREE.BoxGeometry(.32,.4,.24),eye:new THREE.BoxGeometry(.06,.06,.04),
-  trim:new THREE.BoxGeometry(.66,.1,.54),
-};
-const _merchantMatBase={
-  robe:new THREE.MeshStandardMaterial({color:0x5a3a7a,roughness:.85}),
-  trim:new THREE.MeshStandardMaterial({color:0xd8b04a,roughness:.6,metalness:.3}),
-  skin:new THREE.MeshStandardMaterial({color:0xd8b088,roughness:.8}),
-  pack:new THREE.MeshStandardMaterial({color:0x6d4a2a,roughness:.85}),
-  eye:new THREE.MeshBasicMaterial({color:0x111111}),
-};
 function makeMerchantMesh(){
-  const root=new THREE.Object3D();
-  const robe=new THREE.Mesh(_merchantGeos.robe,_merchantMatBase.robe.clone());robe.position.y=.62;
-  const trim=new THREE.Mesh(_merchantGeos.trim,_merchantMatBase.trim.clone());trim.position.y=.16;
-  const head=new THREE.Mesh(_merchantGeos.head,_merchantMatBase.skin.clone());head.position.y=1.28;
-  const hood=new THREE.Mesh(_merchantGeos.hood,_merchantMatBase.robe.clone());hood.position.set(0,1.42,-.02);
-  const eyeL=new THREE.Mesh(_merchantGeos.eye,_merchantMatBase.eye.clone());eyeL.position.set(-.09,1.28,.17);
-  const eyeR=new THREE.Mesh(_merchantGeos.eye,_merchantMatBase.eye.clone());eyeR.position.set(.09,1.28,.17);
-  const armL=new THREE.Mesh(_merchantGeos.arm,_merchantMatBase.robe.clone());armL.position.set(-.38,.7,0);armL.rotation.z=.2;
-  const armR=new THREE.Mesh(_merchantGeos.arm,_merchantMatBase.robe.clone());armR.position.set(.38,.7,0);armR.rotation.z=-.2;
-  const pack=new THREE.Mesh(_merchantGeos.pack,_merchantMatBase.pack.clone());pack.position.set(0,.75,-.32);
-  root.add(robe,trim,head,hood,eyeL,eyeR,armL,armR,pack);
-  markShadowCaster(root);
-  return{root,head,armL,armR};
+  const built=VillageArt.person('merchant');
+  markShadowCaster(built.root);
+  return built;
 }
 function spawnMerchant(){
   if(merchant)return;
@@ -792,8 +638,8 @@ function updateMerchant(dt,isUnder){
   merchant.bobT+=dt;
   merchant.root.position.y=merchant.baseY+Math.sin(merchant.bobT*1.4)*.05;
   merchant.root.rotation.y=Math.sin(merchant.bobT*.5)*.5;
-  if(merchant.armL)merchant.armL.rotation.z=.2+Math.sin(merchant.bobT*.9)*.08;
-  if(merchant.armR)merchant.armR.rotation.z=-.2-Math.sin(merchant.bobT*.9)*.08;
+  if(merchant.armL)merchant.armL.rotation.z=-.2+Math.sin(merchant.bobT*.9)*.08;
+  if(merchant.armR)merchant.armR.rotation.z=.2-Math.sin(merchant.bobT*.9)*.08;
 }
 // ─── 交易パネル ───
 const $merchantPanel=document.getElementById('merchantPanel'),$merchantBody=document.getElementById('merchantBody'),$merchantCloseBtn=document.getElementById('merchantCloseBtn');

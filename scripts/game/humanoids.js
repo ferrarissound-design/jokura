@@ -17,47 +17,14 @@ const MAX_HUMANOIDS=isTouch?2:4;
 const HUMANOID_AI_INTERVAL=isTouch?.55:.35;
 let humanoidSpawnT=8;
 
-function _humanoidMat(color){return new THREE.MeshStandardMaterial({color,roughness:.9,metalness:0});}
-function _humanoidPivot(mesh,x,y,z){
-  const pivot=new THREE.Object3D();pivot.position.set(x,y,z);mesh.position.y=-mesh.geometry.parameters.height*.5;pivot.add(mesh);return pivot;
+function buildVoxelHumanoid(def,job='wanderingMiner',name=def.name){
+  const built=VillageArt.person(job);
+  const hp=makeHpBar(.9);hp.bg.position.y=hp.fg.position.y=2.78;
+  const label=makeLabelSprite(name,'#ffe0a1');label.position.y=3.02;
+  built.root.add(hp.bg,hp.fg,label);
+  return {...built,hpBar:hp.fg,label};
 }
-function buildVoxelHumanoid(def){
-  const root=new THREE.Object3D();
-  const body=makeBox(.76,.94,.42,_humanoidMat(def.shirt));body.position.set(0,1.28,0);
-  const robeLower=makeBox(.64,.6,.4,_humanoidMat(def.robe));robeLower.position.set(0,.56,0);
-  const robePanel=makeBox(.16,.82,.045,_humanoidMat(def.robe));robePanel.position.set(0,1.13,.235);
-  const head=makeBox(.72,.78,.64,_humanoidMat(def.skin));head.position.set(0,2.08,0);
-  const hairTop=makeBox(.74,.13,.66,_humanoidMat(def.hair));hairTop.position.y=.39;head.add(hairTop);
-  const hairL=makeBox(.13,.32,.06,_humanoidMat(def.hair));hairL.position.set(-.25,.19,.335);head.add(hairL);
-  const hairR=makeBox(.13,.32,.06,_humanoidMat(def.hair));hairR.position.set(.25,.19,.335);head.add(hairR);
-  const brow=makeBox(.6,.1,.055,_humanoidMat(0x2b201c));brow.position.set(0,.1,.345);head.add(brow);
-  const eyeWhiteL=makeBox(.19,.13,.05,new THREE.MeshBasicMaterial({color:0xe6e2d5}));eyeWhiteL.position.set(-.2,-.02,.35);head.add(eyeWhiteL);
-  const eyeWhiteR=makeBox(.19,.13,.05,new THREE.MeshBasicMaterial({color:0xe6e2d5}));eyeWhiteR.position.set(.2,-.02,.35);head.add(eyeWhiteR);
-  const eyeL=makeBox(.08,.13,.035,new THREE.MeshBasicMaterial({color:0x15933a}));eyeL.position.set(0,0,.04);eyeWhiteL.add(eyeL);
-  const eyeR=makeBox(.08,.13,.035,new THREE.MeshBasicMaterial({color:0x15933a}));eyeR.position.set(0,0,.04);eyeWhiteR.add(eyeR);
-  const nose=makeBox(.22,.46,.22,_humanoidMat(def.skinDark));nose.position.set(0,-.18,.43);head.add(nose);
-  const cheekL=makeBox(.16,.14,.06,_humanoidMat(def.skinDark));cheekL.position.set(-.17,-.27,.35);head.add(cheekL);
-  const cheekR=makeBox(.16,.14,.06,_humanoidMat(def.skinDark));cheekR.position.set(.17,-.27,.35);head.add(cheekR);
-  const chin=makeBox(.3,.12,.08,_humanoidMat(def.skinDark));chin.position.set(0,-.42,.3);head.add(chin);
-  const armLMesh=makeBox(.24,.86,.28,_humanoidMat(def.shirt));
-  const armRMesh=makeBox(.24,.86,.28,_humanoidMat(def.shirt));
-  const armL=_humanoidPivot(armLMesh,-.5,1.66,0),armR=_humanoidPivot(armRMesh,.5,1.66,0);
-  const handL=makeBox(.25,.22,.29,_humanoidMat(def.skin));handL.position.y=-.78;armL.add(handL);
-  const handR=makeBox(.25,.22,.29,_humanoidMat(def.skin));handR.position.y=-.78;armR.add(handR);
-  const legLMesh=makeBox(.29,.9,.32,_humanoidMat(def.pants));
-  const legRMesh=makeBox(.29,.9,.32,_humanoidMat(def.pants));
-  const legL=_humanoidPivot(legLMesh,-.2,.88,0),legR=_humanoidPivot(legRMesh,.2,.88,0);
-  const bootL=makeBox(.3,.22,.43,_humanoidMat(def.boots));bootL.position.set(0,-.82,.06);legL.add(bootL);
-  const bootR=makeBox(.3,.22,.43,_humanoidMat(def.boots));bootR.position.set(0,-.82,.06);legR.add(bootR);
-  const pickaxe=new THREE.Object3D();pickaxe.position.set(0,-.72,.22);pickaxe.rotation.set(-.25,0,0);
-  const handle=makeBox(.09,.9,.09,_humanoidMat(def.handle));handle.rotation.z=-.35;
-  const pickHead=makeBox(.82,.16,.16,new THREE.MeshStandardMaterial({color:def.tool,roughness:.45,metalness:.65}));pickHead.position.set(-.08,-.38,0);pickHead.rotation.z=-.35;
-  pickaxe.add(handle,pickHead);armR.add(pickaxe);
-  const hp=makeHpBar(.9);hp.bg.position.y=2.62;hp.fg.position.y=2.62;
-  const label=makeLabelSprite(def.name,'#e5c07b');label.position.y=2.82;
-  root.add(body,robeLower,robePanel,head,armL,armR,legL,legR,hp.bg,hp.fg,label);
-  return{root,body,head,armL,armR,legL,legR,pickaxe,hpBar:hp.fg,flashMeshes:[body,head,armLMesh,armRMesh]};
-}
+
 
 function _humanoidGroundAt(x,z,nearY){
   const bx=Math.floor(x),bz=Math.floor(z),top=Math.floor(nearY+1.25);
@@ -148,6 +115,11 @@ function _animateHumanoid(mob,dt,moving){
   mob.armL.rotation.x=THREE.MathUtils.lerp(mob.armL.rotation.x,-armSwing*.75,blend);
   mob.armR.rotation.x=THREE.MathUtils.lerp(mob.armR.rotation.x,armSwing,blend);
 }
+function _updateHumanoidFlash(mob,dt){
+  if(mob.hitFlash<=0)return;
+  mob.hitFlash-=dt;
+  if(mob.hitFlash<=0)for(const m of mob.flashMeshes)m.material.emissive.setHex(0);
+}
 function updateHumanoids(dt){
   humanoidSpawnT-=dt;if(humanoidSpawnT<=0){humanoidSpawnT=35+Math.random()*25;if(humanoids.length<MAX_HUMANOIDS)spawnHumanoids(1);}
   for(let i=humanoids.length-1;i>=0;i--){
@@ -158,7 +130,7 @@ function updateHumanoids(dt){
     mob.root.visible=pd<48;if(!mob.root.visible)continue;
     mob.stateT=Math.max(0,mob.stateT-dt);mob.aiT-=dt;mob.attackCd=Math.max(0,mob.attackCd-dt);
     if(mob.aiT<=0){mob.aiT=HUMANOID_AI_INTERVAL+Math.random()*.18;_decideHumanoid(mob);}
-    if(mob.hitFlash>0){mob.hitFlash-=dt;if(mob.hitFlash<=0)for(const m of mob.flashMeshes)m.material.emissive.setHex(0x000000);}
+    _updateHumanoidFlash(mob,dt);
     let vx=0,vz=0,speed=mob.def.speed;
     if(mob.state===HUMANOID_STATES.WANDER){vx=Math.sin(mob.wanderAngle)*speed;vz=Math.cos(mob.wanderAngle)*speed;}
     else if(mob.state===HUMANOID_STATES.FOLLOW){const d=pd||1;if(pd>2.8){vx=(P.x-p.x)/d*speed;vz=(P.z-p.z)/d*speed;}else mob.root.rotation.y=Math.atan2(P.x-p.x,P.z-p.z);}
@@ -210,7 +182,13 @@ function _villageClear(x,y,z){
 function _flattenVillageCell(x,z,ti,meshes){const y=_villageSurface(x,z);_villagePut(x,y,z,ti,meshes);for(let yy=y+1;yy<=y+4;yy++)_villageClear(x,yy,z);return y;}
 function generateVillageWell(cx,cz,meshes){const y=_villageSurface(cx,cz);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const edge=Math.abs(dx)===2||Math.abs(dz)===2;_flattenVillageCell(cx+dx,cz+dz,edge?1:2,meshes);if(edge)_villagePut(cx+dx,y+1,cz+dz,1,meshes);} _villagePut(cx,y+1,cz,WATER_BLOCK,meshes);for(const [dx,dz]of[[-2,-2],[2,-2],[-2,2],[2,2]])for(let h=2;h<=3;h++)_villagePut(cx+dx,y+h,cz+dz,3,meshes);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)===2||Math.abs(dz)===2)_villagePut(cx+dx,y+4,cz+dz,17,meshes);return{x:cx,y:y+1,z:cz};}
 function generateVillageHouse(x,y,z,rotation,houseType,meshes,villageId){const w=5+(houseType%2)*2,d=5,id=_vid('house',++_houseSeq),dir=[[0,-1],[1,0],[0,1],[-1,0]][rotation&3],ex=x+dir[0]*(Math.floor(w/2)+1),ez=z+dir[1]*(Math.floor(d/2)+1);for(let dx=-Math.floor(w/2)-1;dx<=Math.floor(w/2)+1;dx++)for(let dz=-Math.floor(d/2)-1;dz<=Math.floor(d/2)+1;dz++)for(let yy=y;yy<=y+4;yy++)_villageClear(x+dx,yy,z+dz);for(let dx=-Math.floor(w/2);dx<=Math.floor(w/2);dx++)for(let dz=-Math.floor(d/2);dz<=Math.floor(d/2);dz++){_villagePut(x+dx,y,z+dz,3,meshes);const wall=Math.abs(dx)===Math.floor(w/2)||Math.abs(dz)===Math.floor(d/2);if(wall){const isDoor=(x+dx===ex-dir[0]&&z+dz===ez-dir[1]);for(let yy=1;yy<=3;yy++){if(isDoor&&yy<=2)continue;_villagePut(x+dx,y+yy,z+dz,(yy===2&&((dx+dz)&1)===0)?GLASS_BLOCK:3,meshes);}}}for(let dx=-Math.floor(w/2)-1;dx<=Math.floor(w/2)+1;dx++)for(let dz=-Math.floor(d/2)-1;dz<=Math.floor(d/2)+1;dz++)_villagePut(x+dx,y+4,z+dz,4,meshes);_flattenVillageCell(ex,ez,11,meshes);return{id,villageId,position:{x,y,z},entrancePosition:{x:ex,y:y+1,z:ez},homePosition:{x,y:y+1,z},residentIds:[]};}
-function _createVillager(data){const def=HUMANOID_TYPES.wanderingMiner,built=buildVoxelHumanoid(def);built.root.position.set(data.position.x,data.position.y,data.position.z);markShadowCaster(built.root);scene.add(built.root);const v={kind:'villager',def,...built,id:data.id||_vid('villager',++_villagerSeq),name:data.name||_randomVillagerName(),job:data.job||'unemployed',villageId:data.villageId,homeId:data.homeId,hp:data.hp??20,maxHp:data.maxHp??20,inventory:data.inventory||[],state:data.currentState||'idle',currentState:data.currentState||'idle',currentTarget:data.currentTarget||null,homePosition:data.homePosition,workPosition:data.workPosition||null,alive:data.alive!==false,aiT:Math.random()*VILLAGER_AI_INTERVAL,walkT:Math.random()*6,mineT:0,target:null,stuckT:0,hitFlash:0,deadT:0,hostile:false,mineTarget:null};villagers.push(v);humanoids.push(v);return v;}
+function _createVillager(data){
+  const job=data.job||'unemployed',name=data.name||_randomVillagerName();
+  const def=HUMANOID_TYPES.wanderingMiner;
+  const built=buildVoxelHumanoid(def,job,name+'・'+(VILLAGER_JOBS[job]||'村人'));
+  built.root.position.set(data.position.x,data.position.y,data.position.z);
+  markShadowCaster(built.root);scene.add(built.root);
+  const v={kind:'villager',def,...built,id:data.id||_vid('villager',++_villagerSeq),name,job,villageId:data.villageId,homeId:data.homeId,hp:data.hp??20,maxHp:data.maxHp??20,inventory:data.inventory||[],state:data.currentState||'idle',currentState:data.currentState||'idle',currentTarget:data.currentTarget||null,homePosition:data.homePosition,workPosition:data.workPosition||null,alive:data.alive!==false,aiT:Math.random()*VILLAGER_AI_INTERVAL,walkT:Math.random()*6,mineT:0,target:null,stuckT:0,hitFlash:0,deadT:0,hostile:false,mineTarget:null};villagers.push(v);humanoids.push(v);return v;}
 function _randomVillagerName(){const a=['アオ','ハル','ミナ','ソラ','ユイ','レン','ナナ','タク'];const b=['タ','ノ','ミ','ス','カ','リ'];return a[Math.floor(Math.random()*a.length)]+b[Math.floor(Math.random()*b.length)];}
 function _assignJobs(n,rng){const jobs=[];for(let i=0;i<n;i++){const r=rng();jobs.push(r<.5?'farmer':r<.8?'miner':'unemployed');}if(!jobs.includes('farmer'))jobs[0]='farmer';return jobs;}
 function _saveVillager(v){return{id:v.id,name:v.name,job:v.job,villageId:v.villageId,homeId:v.homeId,hp:Math.round(v.hp),maxHp:v.maxHp,inventory:v.inventory||[],currentState:v.currentState||v.state,position:{x:v.root.position.x,y:v.root.position.y,z:v.root.position.z},homePosition:v.homePosition,workPosition:v.workPosition,currentTarget:v.currentTarget,alive:v.state!==HUMANOID_STATES.DEAD&&v.alive!==false};}
@@ -222,7 +200,7 @@ function _randomVillagePoint(vil,rng){const a=rng()*Math.PI*2,d=4+rng()*14;retur
 function _decideVillager(v){const vil=villages.find(q=>q.id===v.villageId),period=getDayPeriod(gs.time);if(!vil)return;const rng=Math.random;if(period==='night'||period==='evening'){v.currentState=period==='night'?'睡眠へ移動':'帰宅中';v.target=_safeVillagerTarget(v,v.homePosition);return;}if(v.job==='farmer'){const p=(v.workPosition||vil.workPositions.farm[0]);v.currentState=period==='morning'?'農地へ移動':'農作業中';v.target=_safeVillagerTarget(v,p);}
 else if(v.job==='miner'){const p=(v.workPosition||vil.workPositions.mine[0]);v.currentState=period==='morning'?'採掘場へ移動':'採掘中';v.mineTarget=_nearbyOre(v);v.target=_safeVillagerTarget(v,p);}
 else{const p=_randomVillagePoint(vil,rng);v.currentState=period==='morning'?'広場へ移動':(rng()<.35?'休憩中':'散歩中');v.target=v.currentState==='休憩中'?null:_safeVillagerTarget(v,p);}}
-function _updateVillagers(dt){for(const v of villagers){if(v.state===HUMANOID_STATES.DEAD)continue;const p=v.root.position,pd=Math.hypot(P.x-p.x,P.z-p.z);v.aiT-=dt*(pd>45?.35:1);if(v.aiT<=0){v.aiT=VILLAGER_AI_INTERVAL+(pd>45?1.5:0)+Math.random()*.35;_decideVillager(v);}let vx=0,vz=0;if(v.target){const dx=v.target.x-p.x,dz=v.target.z-p.z,d=Math.hypot(dx,dz);if(d>.7){vx=dx/d*v.def.speed;vz=dz/d*v.def.speed;v.state=v.job==='miner'&&v.currentState==='採掘中'?HUMANOID_STATES.MINE:HUMANOID_STATES.WANDER;}else{v.target=null;v.state=v.job==='miner'&&v.currentState==='採掘中'?HUMANOID_STATES.MINE:HUMANOID_STATES.IDLE;}}const moving=_humanoidMove(v,vx,vz,dt);_animateHumanoid(v,dt,moving);v.hpBar.lookAt(camera.position);}updateVillagerUI();}
+function _updateVillagers(dt){for(const v of villagers){_updateHumanoidFlash(v,dt);if(v.state===HUMANOID_STATES.DEAD)continue;const p=v.root.position,pd=Math.hypot(P.x-p.x,P.z-p.z);v.aiT-=dt*(pd>45?.35:1);if(v.aiT<=0){v.aiT=VILLAGER_AI_INTERVAL+(pd>45?1.5:0)+Math.random()*.35;_decideVillager(v);}let vx=0,vz=0;if(v.target){const dx=v.target.x-p.x,dz=v.target.z-p.z,d=Math.hypot(dx,dz);if(d>.7){vx=dx/d*v.def.speed;vz=dz/d*v.def.speed;v.state=v.job==='miner'&&v.currentState==='採掘中'?HUMANOID_STATES.MINE:HUMANOID_STATES.WANDER;}else{v.target=null;v.state=v.job==='miner'&&v.currentState==='採掘中'?HUMANOID_STATES.MINE:HUMANOID_STATES.IDLE;}}const moving=_humanoidMove(v,vx,vz,dt);_animateHumanoid(v,dt,moving);v.hpBar.lookAt(camera.position);}updateVillagerUI();}
 function maybeGenerateVillageForChunk(cx,cz,meshes,force){const ck=cKey(cx,cz);if(generatedVillageChunks.has(ck))return false;generatedVillageChunks.add(ck);if(!force&&rand2(cx,cz,(WORLD_SEED||1)+909)>VILLAGE_CONFIG.spawnChance)return false;const rng=_villageRng(cx,cz,707),x=cx*CHUNK+4+Math.floor(rng()*8),z=cz*CHUNK+4+Math.floor(rng()*8);console.log('[Village] Generation started');if(!_farFromVillages(x,z)){console.log('[Village] Generation skipped: too close');return false;}if(!_isFlatVillageSite(x,z,VILLAGE_CONFIG.minFlatRadius)){console.log('[Village] Generation skipped: not flat/safe');return false;}const villageId=_vid('village',++_villageSeq),well=generateVillageWell(x,z,meshes),village={id:villageId,center:{x,y:well.y,z},wellPosition:well,houseIds:[],villagerIds:[],roadPositions:[],workPositions:{farm:[],mine:[],common:[]}};const dirs=[[1,0],[-1,0],[0,1],[0,-1]],houseN=VILLAGE_CONFIG.minHouses+Math.floor(rng()*(VILLAGE_CONFIG.maxHouses-VILLAGE_CONFIG.minHouses+1)),jobs=_assignJobs(houseN,rng);let made=0;for(let i=0;i<houseN;i++){const dir=dirs[i%4],side=i%2?1:-1,dist=7+Math.floor(i/4)*7;for(let s=1;s<=dist+4;s++){const rx=x+dir[0]*s,rz=z+dir[1]*s;_flattenVillageCell(rx,rz,11,meshes);village.roadPositions.push({x:rx,y:_villageSurface(rx,rz)+1,z:rz});}const hx=x+dir[0]*dist+(dir[1]||0)*side*6,hz=z+dir[1]*dist+(dir[0]||0)*side*6,hy=_villageSurface(hx,hz)+1;if(!_isVillageGroundSafe(hx,hz,hy-1))continue;const house=generateVillageHouse(hx,hy-1,hz,dirs.indexOf(dir),i%2,meshes,villageId);villageHouses.push(house);village.houseIds.push(house.id);const wp=jobs[i]==='farmer'?{x:hx+side*4,y:hy,z:hz+side*4}:jobs[i]==='miner'?{x:x+dir[0]*20,y:hy,z:z+dir[1]*20}:well;if(jobs[i]==='farmer')village.workPositions.farm.push(wp);else if(jobs[i]==='miner')village.workPositions.mine.push(wp);else village.workPositions.common.push(wp);const vill=_createVillager({name:_randomVillagerName(),job:jobs[i],villageId,homeId:house.id,position:house.homePosition,homePosition:house.homePosition,workPosition:wp});house.residentIds.push(vill.id);village.villagerIds.push(vill.id);made++;}if(made<VILLAGE_CONFIG.minHouses){console.log('[Village] Generation failed: not enough houses');return false;}villages.push(village);console.log('[Village] Generation completed');console.log('[Village] Houses: '+made);console.log('[Village] Villagers: '+village.villagerIds.length);return true;}
 
 function ensureStarterVillage(){
