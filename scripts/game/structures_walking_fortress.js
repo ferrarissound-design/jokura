@@ -20,29 +20,119 @@ const WF_BODY_BOXES=[
   [-5,23,-4,-4,26,4],[4,23,-4,5,26,4],[-5,23,-4,5,26,-3],[-5,23,3,5,26,4],
   [-15,12,-11,15,15,-9],[-15,12,9,15,15,11],[-15,12,-9,-13,15,9],[13,12,-9,15,15,9], // outer ramparts
 ];
-function _wfBox(root,x0,y0,z0,x1,y1,z1,mat,tag){
+function _wfBox(root,x0,y0,z0,x1,y1,z1,mat){
   const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat);
   m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
-  m.userData.baseX=m.position.x;m.userData.baseY=m.position.y;m.userData.baseZ=m.position.z;
-  if(tag)m.userData[tag]=true;
   root.add(m);
   return m;
 }
-function _wfSpire(root,x,z,y0,h,mat,capMat,tag){
-  _wfBox(root,x-1.8,y0,z-1.8,x+1.8,y0+h,z+1.8,mat,tag);
-  _wfBox(root,x-2.5,y0+h,z-2.5,x+2.5,y0+h+1.4,z+2.5,capMat||mat,tag);
-  _wfBox(root,x-.8,y0+h+1.4,z-.8,x+.8,y0+h+5.5,z+.8,capMat||mat,tag);
+function _wfSpire(root,x,z,y0,h,mat,capMat){
+  _wfBox(root,x-1.8,y0,z-1.8,x+1.8,y0+h,z+1.8,mat);
+  _wfBox(root,x-2.5,y0+h,z-2.5,x+2.5,y0+h+1.4,z+2.5,capMat||mat);
+  _wfBox(root,x-.8,y0+h+1.4,z-.8,x+.8,y0+h+5.5,z+.8,capMat||mat);
+}
+// 六脚を一脚ずつまとめ、爪から膝まで同じ位相で動かす。
+function _wfArmour(detail){
+  const iron=0x272b43,slate=0x4b5875,edge=0x8493aa,gold=0xe9a647,red=0x9d2740;
+  const glow=0x58fafa,lamp=0xffb955;
+  for(const [i,[x,z]] of WF_LEG_POS.entries()){
+    const side=Math.sign(z);
+    const leg=VoxelArt.paint(detail,(b,l)=>{
+      b(iron,0,10,0,3.6,6,3.2);
+      b(slate,0,8,1.5,3.2,5,3.4,0,-.65);
+      b(iron,0,4.1,3.6,2.7,6.4,2.8,0,-.43);
+      for(const s of [-1,1]){
+        b(gold,s*1.44,4.7,3.34,.42,5,1.2,0,-.43);
+        b(edge,s*1.96,1.4,5,1.8,2.5,3.7);
+        b(gold,s*1.96,.67,6.53,1.82,1.34,1.64);
+      }
+      b(iron,0,1.07,4.3,5.9,2.14,4);
+      b(slate,0,2.42,4.32,4.3,1.21,2.82);
+      b(gold,0,6.7,2.88,3.8,3.8,2.7,.785);
+      b(iron,0,6.7,4,3.14,3.14,1,.785);
+      l(i===4?lamp:glow,0,6.7,4.52,1.92,1.92,.4,.785);
+    });
+    leg.position.set(x,0,z);leg.rotation.y=side<0?Math.PI:0;
+    Object.assign(leg.userData,{wfLeg:true,baseZ:z,phase:((i>>1)+i)%2*Math.PI});
+  }
+  VoxelArt.paint(detail,(b,l)=>{
+    // 正面の大時計。文字盤の十二個の目盛りを軸の周りに並べる。
+    b(iron,.5,30.5,-12.2,7.65,7.65,.76);
+    b(gold,.5,30.5,-12.56,5.64,5.64,.5,.785);
+    b(iron,.5,30.5,-12.89,4.95,4.95,.35,.785);
+    for(let j=0;j<12;j++){
+      const a=j*Math.PI/6;
+      l(lamp,.5+Math.sin(a)*2.37,30.5+Math.cos(a)*2.37,-13.11,.33,.56,.21,-a);
+    }
+    b(gold,.5,31.51,-13.21,.34,2.46,.25);b(gold,1.12,30.93,-13.22,1.77,.38,.25,.61);
+    l(glow,.5,30.5,-13.44,.78,.78,.3,.785);
+    for(const [x,z] of [[-12,11],[11,-11]]){
+      const s=Math.sign(z);
+      for(const y of [22,25])for(const dx of [-3,0,3]){
+        b(iron,x+dx,y,z+s*.25,1.86,2.47,.55);l(lamp,x+dx,y,z+s*.57,1.13,1.54,.19);
+        b(iron,-s*17.16,y,z-s*4+dx,.56,2.47,1.86);l(lamp,-s*17.49,y,z-s*4+dx,.18,1.54,1.13);
+      }
+      b(iron,x,s>0?28:27,z-s*4,11.4,1.31,9.51);
+      b(gold,x,s>0?27.45:26.45,z-s*4,11.65,.42,9.84);
+    }
+    // 塔ごとの銅板屋根と飾り窓
+    for(const [x,z,top] of [[-1,0,44],[-11,-7,31],[13,8,28],[7,-10,26],[11,9,39]]){
+      for(let k=0;k<4;k++){
+        const w=6.4-k*1.27;
+        b(k===0?gold:iron,x,top+1.5+k*1.2,z,w,1.23,w);
+        b(slate,x,top+2.16+k*1.2,z,w-.3,.32,w-.3);
+      }
+      b(gold,x,top+6,z,.6,3,.6);l(lamp,x,top+7.6,z,1,1,1,.785);
+      for(const s of [-1,1]){
+        for(const y of [top-2,top-5]){
+          b(iron,x,y,z+s*1.99,2,2.5,.39);l(lamp,x,y,z+s*2.22,1,1.6,.2);
+          b(iron,x+s*2,y,z,.38,2.5,2);l(lamp,x+s*2.24,y,z,.18,1.6,1);
+        }
+      }
+      b(gold,x,top-.35,z,4.29,.37,4.28);
+    }
+    for(const s of [-1,1]){
+      // 城壁の側面と張り出しの下の支持材
+      b(iron,17.98*s,18.48,0,1.2,1.12,24.2);
+      b(gold,18.13*s,19.32,0,.97,.38,24.22);
+      b(slate,0,20.85,11.92*s,36,1.9,.82);
+      b(gold,0,19.6,12.27*s,36,.37,.35);
+      for(let n=-15;n<=15;n+=3){
+        b(iron,n,21.1,12.45*s,1.77,2.45,.45);
+        l(lamp,n,21,12.73*s,.68,1.34,.24);
+      }
+      for(const z of [-9,-3,3,9]){
+        b(iron,s*17,16.7,z,2,5,2,-s*.52);
+        b(slate,s*18,20.92,z,2.4,2.39,2.5);
+        b(gold,s*18,22.3,z,2.42,.51,2.53);
+        l(glow,19.23*s,20.83,z,.1,1.26,1.31,0,.785);
+      }
+      for(const x of [-12,-8,8,12]){
+        b(red,x,15,11.88*s,2.1,6,.33);
+        b(gold,x,14,12.1*s,1.24,1.24,.21,.785);
+      }
+      // 前面装甲の眉、角、顎
+      b(gold,2.43*s,16.4,-13.63,5.4,1.07,.8,.37*s);
+      b(iron,5.3*s,15,-12.84,1.4,8.3,1.7);
+      b(gold,6.22*s,18.6,-13.6,1.44,5.9,1.4,-s*.52);
+      b(slate,2.82*s,12.3,-13.35,3.46,1.2,1.12,.35*s);
+    }
+    for(const y of [7.3,9.6])b(gold,0,y,-10.15,8.6,.35,.54);
+    b(iron,0,8.22,-10.87,4.1,4.1,.84,.785);
+    b(gold,0,8.22,-11.32,3.1,3.1,.42,.785);
+    l(glow,0,8.22,-11.63,2.3,2.3,.39,.785);
+  });
 }
 function _wfBuildMesh(){
   const root=new THREE.Group();root.userData.isWalkingFortress=true;
   const detail=new THREE.Group(),silhouette=new THREE.Group();
   root.userData.detail=detail;root.userData.silhouette=silhouette;root.add(detail,silhouette);
   const mats=root.userData.mats={
-    stone:new THREE.MeshStandardMaterial({color:0x747780,roughness:.95}),
+    stone:new THREE.MeshStandardMaterial({color:0x7789a2,roughness:.95}),
     dark:new THREE.MeshStandardMaterial({color:0x2a2e3d,roughness:.9}),
     core:new THREE.MeshStandardMaterial({color:0x00e5ff,emissive:0x00aacc,emissiveIntensity:1.35,roughness:.35}),
     gold:new THREE.MeshStandardMaterial({color:0xd9b44a,roughness:.7}),
-    ruin:new THREE.MeshStandardMaterial({color:0x4b4f58,roughness:1}),
+    ruin:new THREE.MeshStandardMaterial({color:0x465777,roughness:1}),
     flag:new THREE.MeshStandardMaterial({color:0x8b1e2d,roughness:.85}),
     far:new THREE.MeshStandardMaterial({color:0x252a35,roughness:1}),
   };
@@ -55,16 +145,7 @@ function _wfBuildMesh(){
 
   for(const b of WF_BODY_BOXES)_wfBox(detail,...b,stone);
 
-  // 6脚: 直線柱ではなく、腰・逆関節・足先装甲の三段構造にする。
-  for(const [i,p] of WF_LEG_POS.entries()){
-    const sx=p[0],sz=p[1],side=sz<0?-1:1,front=sx<0?-1:sx>0?1:0;
-    _wfBox(detail,sx-1.7,7,sz-1.4,sx+1.7,13,sz+1.4,dark,'wfLeg');
-    _wfBox(detail,sx-2.4+front*.8,3.4,sz+side*1.2,sx+.8+front*.8,8.2,sz+side*3.2,ruin,'wfLeg');
-    _wfBox(detail,sx-2.6,0,sz+side*2.4,sx+2.8,2.2,sz+side*6.2,dark,'wfFoot');
-    _wfBox(detail,sx-3.4,0,sz+side*5.7,sx-1.6,1.1,sz+side*7.2,gold,'wfFoot');
-    _wfBox(detail,sx+1.6,0,sz+side*5.7,sx+3.4,1.1,sz+side*7.2,gold,'wfFoot');
-    if(i===4)_wfBox(detail,sx-2.8,8.4,sz-1.8,sx+2.8,10.2,sz+1.8,core); // 破損脚の露出動力線
-  }
+  _wfArmour(detail);
 
   // 上部都市: 非対称な主塔・副塔・居住区・鐘楼・砲台・崩壊区画。
   _wfBox(detail,-18,18,-12,18,20,12,stone);
@@ -157,16 +238,12 @@ function updateWalkingFortress(dt){
   F.mesh.position.set(F.x,F.y+Math.sin(F.phase)*.35,F.z);
   F.mesh.rotation.z=Math.sin(F.phase*.5)*.018;
   if(F.mesh.visible){
-    let li=0;
-    F.mesh.traverse(c=>{
-      if(c.userData&&(c.userData.wfLeg||c.userData.wfFoot)){
-        const ph=F.phase+li*.9,step=Math.sin(ph),swing=Math.cos(ph)*.42;
-        c.position.x=(c.userData.baseX!=null?c.userData.baseX:c.position.x)+(c.userData.wfFoot?swing*.7:swing*.25);
-        c.position.y=(c.userData.baseY!=null?c.userData.baseY:c.position.y)+(c.userData.wfFoot?Math.max(0,step)*.75:step*.38);
-        c.position.z=(c.userData.baseZ!=null?c.userData.baseZ:c.position.z)+(c.userData.wfFoot?swing*.55:swing*.18);
-        li++;
-      }
-    });
+    for(const c of F.mesh.userData.detail.children){
+      if(!c.userData.wfLeg)continue;
+      const phase=F.phase+c.userData.phase;
+      c.position.y=Math.max(0,Math.sin(phase))*.75;
+      c.position.z=c.userData.baseZ+Math.cos(phase)*.52;
+    }
   }
 
   if(near&&F.motionCueT>.35){

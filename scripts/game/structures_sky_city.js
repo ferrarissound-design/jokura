@@ -209,7 +209,11 @@ function _sccPlaceSpecialChest(C){
 function restoreSkyBridge(C){
   C=C||collapsingSkyCity;if(!C||C.bridgeRestored)return;
   _deferDirty=true;
-  try{for(const c of C.bridgeCells){put(c.x,c.y,c.z,c.edge?CRYSTAL_BLOCK:GLASS_BLOCK);}}
+  try{
+    StructureArt.build('collapsingSkyCity',()=>{
+      for(const c of C.bridgeCells)put(c.x,c.y,c.z,c.edge?CRYSTAL_BLOCK:GLASS_BLOCK);
+    });
+  }
   finally{_deferDirty=false;flushDirtyChunks();}
   C.bridgeRestored=true;
 }
@@ -368,7 +372,7 @@ function generateCollapsingSkyCity(){
   let idx=0;
   const step=()=>{
     try{
-      _deferDirty=true;phases[idx]();idx++;_deferDirty=false;flushDirtyChunks();_sccProgress(true,idx/phases.length);
+      _deferDirty=true;StructureArt.build('collapsingSkyCity',phases[idx]);idx++;_deferDirty=false;flushDirtyChunks();_sccProgress(true,idx/phases.length);
       if(idx<phases.length)requestAnimationFrame(step);
       else{_skyCityBusy=false;_sccProgress(false);showAlert('☁ 雲の上に巨大な影が現れた…');showBonus('崩れかけの天空都市を生成！ 中心 X '+plan.cx+' / Z '+plan.cz);playTone(110,.35,.12,'sawtooth');saveGame();}
     }catch(e){console.error('天空都市: 生成中にエラー',e);_deferDirty=false;try{flushDirtyChunks();}catch(_){} _skyCityBusy=false;_sccProgress(false);showBonus('⚠ 天空都市の生成に失敗しました');}

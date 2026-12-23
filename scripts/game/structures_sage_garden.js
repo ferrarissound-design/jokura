@@ -11,7 +11,8 @@
 // クリエイティブ専用: プレイヤーの前方に「岩の尖塔群＋頂上アーチ＋巨木＋池」を
 // 一発生成する。結果は worldEdits に記録されるため、通常の建築と同じくセーブ・
 // チャンク再訪で復元される（形は押すたびに Math.random() で変わってよい）。
-function generateSageGarden(){
+function generateSageGarden(){StructureArt.build('sageGarden',_buildSageGarden);}
+function _buildSageGarden(){
   const{fx,fz,cx0,cz0,aim}=_frontAnchor(20);
   const R=13;                      // 土台の半径（直径27 ≒ 3×3チャンクに収まる）
   _ensureChunksAround(cx0,cz0,R,2);
@@ -180,13 +181,13 @@ function generateSageGarden(){
       if(nx*nx+nyv*nyv+nz*nz>1+(Math.random()-.5)*.3)continue; // 15%ジッタ
       const x=cx0+dx,y=canY+dy,z=cz0+dz;
       if(y>yTop+3)continue;
-      if(!voxels[vKey(x,y,z)])put(x,y,z,LEAF_BLOCK);
+      if(!voxels[vKey(x,y,z)])put(x,y,z,LEAF_BLOCK,1);
       // 樹冠の縁から蔦
       if(dy<=0&&Math.random()<0.06&&nx*nx+nz*nz>0.55){
         const len=2+Math.floor(Math.random()*4);
         for(let d=1;d<=len;d++){
           if(voxels[vKey(x,y-d,z)])break;
-          put(x,y-d,z,LEAF_BLOCK);
+          put(x,y-d,z,LEAF_BLOCK,1);
         }
       }
     }

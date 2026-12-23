@@ -274,7 +274,8 @@ function buildChunkMesh(rec){
       emitMeadow(buckets,x,y,z,leaf);
     }
     const variation=leaf?.76+.40*rand3(x,y,z,935):1;
-    const bm=blockMats[ti];
+    const style=v.meta>=4?StructureArt.styleOf(ti,v.meta):0;
+    const bm=style?StructureArt.material(style):blockMats[ti];
     if(isPartial(ti)){
       const boxes=shapeBoxes(ti,v.meta||0);
       for(let bi=0;bi<boxes.length;bi++)_emitSubBox(buckets,bm,x,y,z,boxes[bi],ti===STAIR_BLOCK&&bi===1);
@@ -287,6 +288,7 @@ function buildChunkMesh(rec){
       let b=buckets.get(mat);
       if(!b){b={pos:[],nrm:[],uv:[],col:[],idx:[]};buckets.set(mat,b);}
       const vi=b.pos.length/3;
+      const uv=style?StructureArt.face(style,ti,x,y,z,f,v.meta&3):_FACE_UV;
       // grass tops (ti 0/1 face index 2) are tinted per-column so the green
       // blends smoothly across a biome border instead of snapping
       const tint=(f===2&&(ti===0||ti===5))?(v.tint||computeGrassTint(x,z)):null;
@@ -294,14 +296,14 @@ function buildChunkMesh(rec){
         const c=fd.c[ci];
         b.pos.push(x+c[0],y+c[1],z+c[2]);
         b.nrm.push(fd.n[0],fd.n[1],fd.n[2]);
-        b.uv.push(_FACE_UV[ci][0],_FACE_UV[ci][1]);
+        b.uv.push(uv[ci][0],uv[ci][1]);
         const A=fd.ao[ci];
         const s1=_aoOccluder(x+A[0][0],y+A[0][1],z+A[0][2]);
         const s2=_aoOccluder(x+A[1][0],y+A[1][1],z+A[1][2]);
         const cc=_aoOccluder(x+A[2][0],y+A[2][1],z+A[2][2]);
         const sh=fd.shade*variation*AO_LEVEL[(s1&&s2)?3:s1+s2+cc];
         if(tint)b.col.push(sh*tint[0],sh*tint[1],sh*tint[2]);
-        else if(leaf)b.col.push(sh*(.5+.64*c[1]),sh,sh*(1.26-.48*c[1]));
+        else if(leaf&&!style)b.col.push(sh*(.5+.64*c[1]),sh,sh*(1.26-.48*c[1]));
         else b.col.push(sh,sh,sh);
       }
       b.idx.push(vi,vi+1,vi+2,vi,vi+2,vi+3);

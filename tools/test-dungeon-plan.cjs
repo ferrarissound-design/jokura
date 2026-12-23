@@ -49,6 +49,7 @@ console.log('OK: 200 dungeon seeds connected; boss rooms single-entry; placement
 let putCount=0,clearCount=0,alertText='',confirmText='',frameCount=0,invHudUpdates=0;
 const fakeElement=()=>({style:{},textContent:'',position:{set(){}},classList:{add(){},remove(){}}});
 const fullContext={
+  StructureArt:{build:(_name,draw)=>draw()},
   WORLD_SEED:12345,_wtRng:mulberry32,Math,
   document:{getElementById:()=>fakeElement()},window:{confirm:(s)=>{confirmText=s;return true;}},
   currentDimension:'overworld',P:{x:0,y:3,z:0},gs:{running:true,wave:0,score:0},

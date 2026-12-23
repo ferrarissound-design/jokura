@@ -252,6 +252,22 @@ function _ssgSkull(plan){
   const mouth=F([-skullR*0.5,-skullR*0.5,0]);_ssgCarve(mouth.x,mouth.y,mouth.z,2.6*plan.scale); // 口（侵入口）
   const crack=F([skullR*0.7,skullR*0.25,0]);_ssgCarve(crack.x,crack.y,crack.z,2.2*plan.scale);  // 後頭部のひび（侵入口）
   const chip=F([skullR*0.35,skullR*0.6,skullR*0.2]);_ssgCarve(chip.x,chip.y,chip.z,2.0*plan.scale); // 頭頂部の欠け
+  // 眼窩と鼻の奥の空洞を外殻までつなぐ。球の外の地形は削らない。
+  const radius=skullR*plan.scale;
+  for(let dx=-Math.ceil(radius);dx<=radius;dx++)for(let dz=-Math.ceil(radius);dz<=radius;dz++){
+    const front=-(dx*plan.cos+dz*plan.sin)/radius;
+    if(front<.55)continue;
+    const side=Math.abs(dz*plan.cos-dx*plan.sin)/radius;
+    for(let dy=-Math.ceil(radius*.35);dy<=radius*.7;dy++){
+      if(dx*dx+dy*dy+dz*dz>radius*radius)continue;
+      const x=S.x+dx,y=S.y+dy,z=S.z+dz,h=dy/radius;
+      if(!voxels[vKey(x,y,z)])continue;
+      const socket=Math.hypot(side-.42,h-.15);
+      if(socket<.26||(side<.114&&h<.06&&h>-.25))clr(x,y,z);
+      else if(side+Math.abs(h-.52)<.19)put(x,y,z,WOOL_BLOCK,2);
+      else if(socket<.38&&h>.28)put(x,y,z,WOOL_BLOCK,1);
+    }
+  }
   // 苔・土の付着（上半球に少量）
   for(let n=0;n<20;n++){
     const a=plan.rng()*Math.PI*2,e=plan.rng()*0.9;
@@ -511,7 +527,7 @@ function generateSleepingStoneGod(){
   let idx=0;_deferDirty=true;
   const step=()=>{
     try{
-      phases[idx]();idx++;
+      StructureArt.build('sleepingStoneGod',phases[idx]);idx++;
       _deferDirty=false;flushDirtyChunks();
       _ssgSetProgress(true,idx/phases.length);
       if(idx<phases.length){_deferDirty=true;requestAnimationFrame(step);}

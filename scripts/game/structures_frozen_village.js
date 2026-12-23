@@ -273,7 +273,7 @@ function _ftvHouse(plan,hd){
       }
       continue;
     }
-    put(wx,y0+4,wz,3);
+    put(wx,y0+4,wz,3,1);
   }
   for(let ax=-1;ax<=1;ax++)for(let az=-1;az<=1;az++){
     if(roofHole&&(ax*rcos+az*rsin>0.4))continue;
@@ -668,7 +668,7 @@ function generateFrozenTimeVillage(){
   let idx=0;_deferDirty=true;
   const step=()=>{
     try{
-      phases[idx]();idx++;
+      StructureArt.build('frozenTimeVillage',phases[idx]);idx++;
       _deferDirty=false;flushDirtyChunks();
       _ftvSetProgress(true,idx/phases.length);
       if(idx<phases.length){_deferDirty=true;requestAnimationFrame(step);}

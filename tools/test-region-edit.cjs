@@ -36,6 +36,7 @@ const fakeMesh = function (geometry) {
 };
 
 const context = {
+  StructureArt: { tag: (_ti, meta) => meta },
   Math,
   console,
   voxels,
