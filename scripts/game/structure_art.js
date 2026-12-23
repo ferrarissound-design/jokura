@@ -13,6 +13,7 @@ const StructureArt=(()=>{
     sealedUndergroundCity:  [8,0x887878,0x5c555d,0x403448,0x8a3b3b,0xeea446,0xff9241,0x9a623f,0x613836],
     collapsingSkyCity:      [9,0xe7effa,0x9ca9c8,0x455790,0x277bc6,0xffbe51,0x50fbff,0x78c689,0x654456],
     sunkenRoyalCity:       [10,0x82bfbb,0x48878e,0x234668,0x23668a,0xf29a67,0x49ffdc,0xdb658c,0x75444c],
+    homestead:              [12,0xf4dda8,0x93877d,0x574964,0xbd4828,0xf4b959,0xffcd6c,0x72b457,0x79402b],
     proceduralDungeon:     [11,0x797081,0x534b69,0x333047,0x814462,0xdcb277,0xca75ff,0x498874,0x5b3736],
   };
   const [garden]=styles.sageGarden,[tower]=styles.pleiadesWatchtower,[temple]=styles.skyTemple;
@@ -142,6 +143,7 @@ const StructureArt=(()=>{
       const flowers=variant===1||rand3(x,y,z,810)<(id===tree ? .19 : .045);
       return uv[flowers?10:9];
     }
+    if(id===styles.homestead[0]&&ti===3)return uv[[8,15,5,0][variant]];
     if(ti===3)return uv[variant===1?4:8];
     if(ti===CRYSTAL_BLOCK)return uv[7];
     if(ti===DIAMOND_ORE)return uv[13];

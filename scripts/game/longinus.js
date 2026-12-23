@@ -95,22 +95,31 @@ function _lgnPickTarget(){
 }
 
 // ══════════════════════════════════════════════════════════════════════════
-// 見た目: 降下する槍（1度だけジオメトリ/マテリアルを作り、以降クローンして使う）
-// ══════════════════════════════════════════════════════════════════════════
-const _lgnShaftGeo=new THREE.CylinderGeometry(0.16,0.24,2.5,10);
-const _lgnTipGeo=new THREE.ConeGeometry(0.24,1.15,10);
-const _lgnPlasmaGeo=new THREE.CylinderGeometry(0.32,0.46,3.3,8,1,true);
-const _lgnBodyMat=new THREE.MeshBasicMaterial({color:0xff3a1a});
-const _lgnGlowMat=new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.9});
-const _lgnPlasmaMat=new THREE.MeshBasicMaterial({color:0xbfe6ff,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide});
+// 深紅の刃に金の翼と白熱する刃先。回転しても十字が見えるよう四面に配置。
 function _makeLonginusSpear(){
-  const root=new THREE.Object3D();
-  const shaft=new THREE.Mesh(_lgnShaftGeo,_lgnBodyMat.clone());shaft.position.y=0.35;
-  const tip=new THREE.Mesh(_lgnTipGeo,_lgnGlowMat.clone());tip.position.y=-1.1;
-  const plasma=new THREE.Mesh(_lgnPlasmaGeo,_lgnPlasmaMat.clone());plasma.position.y=0.1;
-  root.add(shaft,tip,plasma);
+  const root=new THREE.Group();
+  VoxelArt.paint(root,(b,l)=>{
+    b(0x472036,0,49,0,27,209,27);b(0xfe4027,0,44,0,23,215,23,0,0,.785);
+    for(const y of [-49,16,92,142])b(0xffb631,0,y,0,34,10,34);
+    for(let i=0;i<4;i++){
+      const a=Math.PI*i/2,x=Math.sin(a),z=Math.cos(a);
+      l(0xff4a1e,x*15,42,z*15,7,182,6,0,0,a);
+      for(let j=0;j<4;j++){
+        const r=25+j*11,y=25+j*j*4;
+        b(0xad232d,x*r,y,z*r,12,48,14,0,0,a);
+        l(0xffcb50,x*r,y+21,z*r,13,18,14,0,0,a);
+      }
+      l(0xffe583,x*20,-26,z*20,22,22,8,.785,0,a);
+    }
+    for(let i=0;i<6;i++){
+      const w=54-i*8,y=-60-19*i;
+      b(0xff4227,0,y,0,w,20,w,0,0,.785);
+      l(i<3?0xff9026:0xffefab,0,y-5,0,w,14,w);
+    }
+    l(0xffea86,0,160,0,21,23,21,0,0,.785);
+  },.01);
   markShadowCaster(root);
-  return{root,shaft,tip,plasma};
+  return {root};
 }
 
 // ── 着弾地点の照準演出（同心円・十字線・光柱・吸い込まれる粒子） ──
@@ -485,7 +494,7 @@ function updateLonginusBtn(){
   const has=isCreative()||(inv.longinus|0)>0;
   const show=!isDesktop&&gs.running&&has;
   btn.style.display=show?'':'none';
-  if(show){const n=isCreative()?'∞':(inv.longinus|0);btn.innerHTML='<span class="aIcon">🔱</span><span class="aLabel">LONGINUS '+n+'</span>';}
+  if(show){const n=isCreative()?'∞':(inv.longinus|0);btn.querySelector('.aLabel').textContent='LONGINUS '+n;}
 }
 
 // ══════════════════════════════════════════════════════════════════════════

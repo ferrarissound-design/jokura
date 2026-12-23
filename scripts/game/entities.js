@@ -17,14 +17,17 @@ const ITEM_DEFS=[
   {name:'🪄 Magic', type:'weapon',wi:4,   color:0xff44ff},
   {name:'⭐ +Score',type:'score', value:30,color:0xffff00},
 ];
-const itemGeo=new THREE.BoxGeometry(.35,.35,.35);
+function spawnLoot(info,x,y,z){
+  const kind=info.type==='weapon'?['fist','sword','hammer','bow','magic'][info.wi]:info.key||info.type;
+  const mesh=LootArt.make(kind);
+  mesh.position.set(x,y,z);scene.add(mesh);
+  items.push({mesh,info,x,y,z,time:0});
+}
 function dropItem(x,y,z,etype){
   if(Math.random()>(fullMoonNight?.65:.45))return; // 🌕満月の夜はドロップ率アップ
   const pool=ITEM_DEFS.filter(i=>i.type!=='weapon');
   const it=pool[Math.floor(Math.random()*pool.length)];
-  const mat=new THREE.MeshBasicMaterial({color:it.color,transparent:true,opacity:.9});
-  const m=new THREE.Mesh(itemGeo,mat);m.position.set(x,y+.5,z);scene.add(m);
-  items.push({mesh:m,mat,info:it,x,y:y+.5,z,time:0});
+  spawnLoot(it,x,y+.5,z);
 }
 
 // ☄ 隕石落下の戦利品: 着弾地点にランダムな素材アイテムをばらまく（重み付き抽選）
@@ -44,10 +47,8 @@ function spawnMeteorLoot(x,y,z){
   const n=2+Math.floor(Math.random()*2);
   for(let i=0;i<n;i++){
     const def=_pickWeighted(METEOR_LOOT_DEFS);
-    const mat=new THREE.MeshBasicMaterial({color:def.color,transparent:true,opacity:.9});
     const ox=(Math.random()-.5)*1.6,oz=(Math.random()-.5)*1.6;
-    const m=new THREE.Mesh(itemGeo,mat);m.position.set(x+ox,y,z+oz);scene.add(m);
-    items.push({mesh:m,mat,info:{type:'mat',key:def.key,value:def.value,name:def.name},x:x+ox,y,z:z+oz,time:0});
+    spawnLoot({type:'mat',key:def.key,value:def.value,name:def.name},x+ox,y,z+oz);
   }
 }
 
@@ -349,9 +350,7 @@ function shearNearestSheep(){
 // ═══ EGGS ═══
 const EGG_ITEM={name:'🥚 EGG',type:'egg',value:15,color:0xfff3c4};
 function layEgg(x,y,z){
-  const mat=new THREE.MeshBasicMaterial({color:EGG_ITEM.color,transparent:true,opacity:.9});
-  const m=new THREE.Mesh(itemGeo,mat);m.position.set(x,y,z);scene.add(m);
-  items.push({mesh:m,mat,info:EGG_ITEM,x,y,z,time:0});
+  spawnLoot(EGG_ITEM,x,y,z);
 }
 // 足元を基準に、静止したときは歩行ポーズを解除する。
 function poseAnimal(animal,stride){

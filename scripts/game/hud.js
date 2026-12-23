@@ -528,8 +528,8 @@ const armMesh=_hbox(.14,.14,.42,[leather,leather,glove,leather,leather,leather],
 armMesh.rotation.set(.25,-.15,0);
 handGroup.add(armMesh);
 let heldRoot=null,heldKey='';
-function _heldKind(){
-  switch(weaponIdx){
+function _heldKind(index=weaponIdx){
+  switch(index){
     case 1:return hasDiamondSword?'diamondSword':hasIronSword?'ironSword':'sword';
     case 2:return hasDiamondHammer?'diamondHammer':'hammer';
     case 3:return hasDiamondBow?'diamondBow':'bow';

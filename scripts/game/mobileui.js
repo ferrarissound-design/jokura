@@ -43,12 +43,13 @@ function updateActionBtns(){
   if(isDesktop)return; // PCは actionWrap 非表示
   const glyph=_weaponGlyph(),verb=_weaponVerb();
   const bi=BLOCK_ICONS[curType]||'🧱',bn=BLOCK_NAMES[curType]||'';
-  const key=glyph+'|'+verb+'|'+bi+'|'+bn;
+  const tool=_heldKind(),block=blockIconKey(SLOT_MAT[curType]);
+  const key=tool+'|'+verb+'|'+block+'|'+bn;
   if(key!==_muiLastActKey){
     _muiLastActKey=key;
-    if(_mainActIcon)_mainActIcon.textContent=glyph;
+    if(_mainActIcon)_mainActIcon.innerHTML=itemIcon(tool)||glyph;
     if(_mainActLabel)_mainActLabel.textContent=verb;
-    if(_subActIcon)_subActIcon.textContent=bi;
+    if(_subActIcon)_subActIcon.innerHTML=itemIcon(block)||bi;
     if(_subActLabel)_subActLabel.textContent='PLACE';
     // ATTACKボタン(大)と武器切替ボタン(小)が同じ武器アイコンを表示すると「同じ拳なのに
     // 役割が違う」ように見えて紛らわしいため、武器切替側は固定の🔁アイコン+現在武器の
@@ -70,12 +71,23 @@ let bagOpen=false,bagTab='blocks';
 
 // 各タブは inv 等の現在状態からアイテム記述子の配列を返すビルダーを持つ。
 // 記述子: {icon,name,count(number|null=非表示),sel,act:fn|null,locked,badge}
+function blockIconKey(mat){
+  return mat==='tnt'&&_tntPlacementMode==='proximity'?'prox':mat;
+}
+for(const [i,slot] of slots.entries()){
+  const dot=slot.querySelector('.dot');
+  if(dot&&!dot.classList.contains('tntDot'))dot.innerHTML=itemIcon(SLOT_MAT[i]);
+}
+for(const k of ['longinus','railgun','worldEater']){
+  const icon=document.querySelector('#'+k+'Btn .aIcon');
+  if(icon)icon.innerHTML=itemIcon(k);
+}
 const BAG_TABS=[
   {id:'blocks',label:'ブロック',build(){
     const out=[];
     for(let i=0;i<SLOT_MAT.length;i++){
       const mat=SLOT_MAT[i];
-      out.push({icon:BLOCK_ICONS[i],name:BLOCK_NAMES[i],count:inv[mat]||0,
+      out.push({art:blockIconKey(mat),icon:BLOCK_ICONS[i],name:BLOCK_NAMES[i],count:inv[mat]||0,
         sel:curType===i,act:()=>{setType(i);showBonus('▶ '+BLOCK_NAMES[i]);}});
     }
     return out;
@@ -88,7 +100,7 @@ const BAG_TABS=[
     const out=[];
     for(let i=0;i<WEAPONS.length;i++){
       const w=WEAPONS[i],unlocked=!!unlockedWeapons[i];
-      out.push({icon:(w.name.split(' ')[0]||'⚔'),name:w.name.replace(/^\S+\s*/,'')||w.name,
+      out.push({art:_heldKind(i),icon:(w.name.split(' ')[0]||'⚔'),name:w.name.replace(/^\S+\s*/,'')||w.name,
         count:null,sel:weaponIdx===i,locked:!unlocked,badge:unlocked?'':'🔒',
         act:unlocked?()=>{weaponIdx=i;attackCD=0;showBonus(w.name);playTone(600,.08,.08,'sine');}:null});
     }
@@ -97,31 +109,31 @@ const BAG_TABS=[
     for(const [m,ic,nm,k] of arrows){
       const c=m==='normal'?inv.arrow:inv[k];
       if(!isCreative()&&m!=='normal'&&c<=0)continue;
-      out.push({icon:ic,name:nm+'矢',count:c,sel:arrowMode===m,
+      out.push({art:k,icon:ic,name:nm+'矢',count:c,sel:arrowMode===m,
         act:()=>setArrowMode(m)});
     }
-    if(armor){const d=ARMOR_DEFS[armor.tier];out.push({icon:'🛡',name:d.name.replace(/^\S+\s*/,''),count:null,info:true,badge:isCreative()?'∞':armorPct()+'%'});}
+    if(armor){const d=ARMOR_DEFS[armor.tier];out.push({art:'armor'+armor.tier,icon:'🛡',name:d.name.replace(/^\S+\s*/,''),count:null,info:true,badge:isCreative()?'∞':armorPct()+'%'});}
     return out;
   }},
   {id:'food',label:'食料・作物',build(){
     const out=[];
-    out.push({icon:'🥩',name:'MEAT',count:meat,act:meat>0?()=>eatMeat():null,locked:meat<=0});
-    out.push({icon:'🍖',name:'STEAK',count:inv.steak||0,act:(inv.steak||0)>0?()=>eatMeat():null,locked:(inv.steak||0)<=0});
+    out.push({icon:'🥩',art:'meat',name:'MEAT',count:meat,act:meat>0?()=>eatMeat():null,locked:meat<=0});
+    out.push({icon:'🍖',art:'steak',name:'STEAK',count:inv.steak||0,act:(inv.steak||0)>0?()=>eatMeat():null,locked:(inv.steak||0)<=0});
     out.push(..._infoItems(['seed','wheat']));
     return out;
   }},
   {id:'facility',label:'設備',build(){
     return [
-      {icon:'📦',name:'Chest',count:chestCount,info:true},
-      {icon:'🛏',name:'Bed',count:bedCount,info:true},
-      {icon:'🔥',name:'Furnace',count:furnaceCount,info:true},
-      {icon:'⚒',name:'Ench Table',count:enchTableCount,info:true},
-      {icon:'🏆',name:'Statue',count:trophyCount,info:true},
+      {icon:'📦',art:'chest',name:'Chest',count:chestCount,info:true},
+      {icon:'🛏',art:'bed',name:'Bed',count:bedCount,info:true},
+      {icon:'🔥',art:'furnace',name:'Furnace',count:furnaceCount,info:true},
+      {icon:'⚒',art:'altar',name:'Ench Table',count:enchTableCount,info:true},
+      {icon:'🏆',art:'trophy',name:'Statue',count:trophyCount,info:true},
     ];
   }},
   {id:'special',label:'特殊アイテム',build(){
-    const out=_infoItems(['diamond','dragonCore','dungeonKey']);
-    if(treasureMap)out.push({icon:'🗺',name:'宝の地図',count:null,info:true});
+    const out=_infoItems(['diamond','dragonCore','dungeonKey','tnt','crustBomb','tsarBomba','longinus','railgun']);
+    if(treasureMap)out.push({icon:'🗺',art:'map',name:'宝の地図',count:null,info:true});
     return out;
   }},
 ];
@@ -132,7 +144,7 @@ function _infoItems(keys){
     const c=inv[k]||0;
     if(!isCreative()&&c<=0)continue;
     const lbl=(MATERIAL_LABELS[k]||k);
-    out.push({icon:lbl.split(' ')[0]||'▪',name:lbl.replace(/^\S+\s*/,'')||k,count:c,info:true});
+    out.push({art:k,icon:lbl.split(' ')[0]||'▪',name:lbl.replace(/^\S+\s*/,'')||k,count:c,info:true});
   }
   if(!out.length)out.push({icon:'—',name:'なし',count:null,info:true,empty:true});
   return out;
@@ -144,29 +156,26 @@ function _bagCount(d){
 }
 function renderBag(){
   if(!_bagGridEl||!_bagTabsEl)return;
-  // タブバー（初回のみ生成、以降は選択状態だけ更新）
   if(!_bagTabsEl.childElementCount){
     for(const t of BAG_TABS){
       const b=document.createElement('button');b.className='bagTab';b.dataset.tab=t.id;b.textContent=t.label;
-      b.addEventListener('pointerdown',(e)=>{e.preventDefault();e.stopPropagation();bagTab=t.id;renderBag();playTone(520,.05,.05,'sine');});
+      bindTapSafe(b,()=>{bagTab=t.id;renderBag();playTone(520,.05,.05,'sine');});
       _bagTabsEl.appendChild(b);
     }
   }
   for(const b of _bagTabsEl.children)b.classList.toggle('sel',b.dataset.tab===bagTab);
   const tab=BAG_TABS.find(t=>t.id===bagTab)||BAG_TABS[0];
-  const items=tab.build();
+  const bagItems=tab.build();
   _bagGridEl.innerHTML='';
-  for(const d of items){
+  for(const d of bagItems){
     const el=document.createElement('div');
     el.className='bagItem'+(d.sel?' sel':'')+(d.locked?' locked':'')+(d.info?' info':'')+(d.empty?' empty':'')+((d.act&&!d.locked)?' act':'');
     if(!isCreative()&&!d.info&&!d.locked&&typeof d.count==='number'&&d.count<=0)el.classList.add('empty');
     const cnt=_bagCount(d);
-    el.innerHTML='<div class="bagIcon">'+d.icon+'</div><div class="bagName">'+d.name+'</div>'+
+    el.innerHTML='<div class="bagIcon">'+(itemIcon(d.art)||d.icon)+'</div><div class="bagName">'+d.name+'</div>'+
       (cnt!==''?'<div class="bagCount">'+cnt+'</div>':'')+
       (d.badge?'<div class="bagBadge">'+d.badge+'</div>':'');
-    if(d.act&&!d.locked){
-      el.addEventListener('pointerdown',(e)=>{e.preventDefault();e.stopPropagation();d.act();renderBag();});
-    }
+    if(d.act&&!d.locked)bindTapSafe(el,()=>{d.act();renderBag();});
     _bagGridEl.appendChild(el);
   }
   if(_bagHint)_bagHint.textContent=bagTab==='blocks'?'ブロックをタップでホットバー選択。設置はサブアクションで。'
@@ -375,40 +384,6 @@ window.worldEaterMount=function(){
 // FINAL POLISH
 // 長時間プレイとスマホ操作で残っていた小さな不整合を、全モジュール読込後に補正する。
 // ============================================================================
-
-// ─── バッグ: スクロール開始をタップとして誤認しない ───
-// craft/cheat系と同じ bindTapSafe を使い、指を動かしたジェスチャでは選択・消費しない。
-window.renderBag=function(){
-  if(!_bagGridEl||!_bagTabsEl)return;
-  if(!_bagTabsEl.childElementCount){
-    for(const t of BAG_TABS){
-      const b=document.createElement('button');b.className='bagTab';b.dataset.tab=t.id;b.textContent=t.label;
-      bindTapSafe(b,()=>{bagTab=t.id;window.renderBag();playTone(520,.05,.05,'sine');});
-      _bagTabsEl.appendChild(b);
-    }
-  }
-  for(const b of _bagTabsEl.children)b.classList.toggle('sel',b.dataset.tab===bagTab);
-  const tab=BAG_TABS.find(t=>t.id===bagTab)||BAG_TABS[0];
-  const bagItems=tab.build();
-  _bagGridEl.innerHTML='';
-  for(const d of bagItems){
-    const el=document.createElement('div');
-    el.className='bagItem'+(d.sel?' sel':'')+(d.locked?' locked':'')+(d.info?' info':'')+(d.empty?' empty':'')+((d.act&&!d.locked)?' act':'');
-    if(!isCreative()&&!d.info&&!d.locked&&typeof d.count==='number'&&d.count<=0)el.classList.add('empty');
-    const cnt=_bagCount(d);
-    el.innerHTML='<div class="bagIcon">'+d.icon+'</div><div class="bagName">'+d.name+'</div>'+
-      (cnt!==''?'<div class="bagCount">'+cnt+'</div>':'')+
-      (d.badge?'<div class="bagBadge">'+d.badge+'</div>':'');
-    if(d.act&&!d.locked)bindTapSafe(el,()=>{d.act();window.renderBag();});
-    _bagGridEl.appendChild(el);
-  }
-  if(_bagHint)_bagHint.textContent=bagTab==='blocks'?'ブロックをタップでホットバー選択。設置はサブアクションで。'
-    :bagTab==='weapons'?'武器をタップで装備。矢をタップで装填切替。'
-    :bagTab==='food'?'肉・ステーキをタップで食べる。'
-    :'所持アイテムの一覧です。';
-};
-if(_bagTabsEl&&_bagTabsEl.childElementCount)_bagTabsEl.innerHTML='';
-if(bagOpen)window.renderBag();
 
 // ─── HUDポップオーバー: 他UIが stopPropagation しても外側タップで必ず閉じる ───
 document.addEventListener('pointerdown',(e)=>{

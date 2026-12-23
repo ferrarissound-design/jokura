@@ -300,16 +300,16 @@ async function updateOverlaySaveInfo(options={}){
   const active=rows[activeSaveSlot-1]&&rows[activeSaveSlot-1].data;
   if(filled.length&&active){
     if(canTouchCont)$contBtn.classList.remove('disabled');
-    $contBtn.textContent='CONTINUE '+formatSlotName(activeSaveSlot,active);
+    $contBtn.textContent='つづきから　'+formatSlotName(activeSaveSlot,active);
     $saveInfo.textContent=`SAVE ${formatSlotName(activeSaveSlot,active)}: ${formatSaveMeta(active)} (${filled.length}/${SAVE_SLOT_COUNT})`;
   }else if(filled.length){
     if(canTouchCont)$contBtn.classList.add('disabled');
-    $contBtn.textContent='CONTINUE';
-    $saveInfo.textContent='Active slot is empty. Open SAVE SLOTS to choose a saved slot.';
+    $contBtn.textContent='つづきから';
+    $saveInfo.textContent='「セーブデータ」から再開する世界を選べます。';
   }else{
     if(canTouchCont)$contBtn.classList.add('disabled');
-    $contBtn.textContent='CONTINUE';
-    $saveInfo.textContent='No save data yet. Open SAVE SLOTS to pick an empty slot.';
+    $contBtn.textContent='つづきから';
+    $saveInfo.textContent='';
   }
 }
 async function renderSaveSlots(){
@@ -389,7 +389,7 @@ async function renderRankHUD(){
   try{
     const r=await window.storage.get(SCORE_KEY);
     const arr=JSON.parse((r&&r.value)||'[]');
-    if(!arr.length){$rankInfo.innerHTML='<div style="color:#f9d34299;font-size:min(9px,2.5vw);letter-spacing:1px">🏆 BEST SCORE: 0</div>';return;}
+    if(!arr.length){$rankInfo.replaceChildren();return;}
     const medals=['🥇','🥈','🥉','',''];
     const best=arr[0];
     let h='<div style="color:#f9d342;font-size:min(10px,2.8vw);font-weight:900;letter-spacing:2px;margin-bottom:3px">🏆 BEST SCORE: '+best.score.toLocaleString()+'pt</div>';

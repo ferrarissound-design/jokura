@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="jokura.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="styles/main.css?v=bombs-1">
+<link rel="stylesheet" href="styles/main.css?v=valley-1">
 
 </head>
 <body>
@@ -245,16 +245,16 @@
     <div id="bossPhase">PHASE 1</div>
   </div>
   <div id="hotbar">
-    <div class="hslot active" data-i="0"><div class="dot" style="background:#4caf50"></div>Grass</div>
-    <div class="hslot" data-i="1"><div class="dot" style="background:#8a8f98"></div>Stone</div>
-    <div class="hslot" data-i="2"><div class="dot" style="background:#d9c27a"></div>Sand</div>
-    <div class="hslot" data-i="3"><div class="dot" style="background:#5d4037"></div>Wood</div>
-    <div class="hslot" data-i="4"><div class="dot" style="background:#ef9a9a"></div>Brick</div>
-    <div class="hslot" data-i="5"><div class="dot" style="background:radial-gradient(circle at 50% 32%,#ffe6a8,#ff8a1e 58%,#5d4037)"></div>Torch<span class="hcount" id="torchCount"></span></div>
-    <div class="hslot" data-i="6"><div class="dot" style="background:linear-gradient(to top,#8a8f98 50%,rgba(255,255,255,.08) 50%)"></div>Slab<span class="hcount" id="slabCount"></span></div>
-    <div class="hslot" data-i="7"><div class="dot" style="background:conic-gradient(from 180deg at 50% 50%,#8a8f98 0 25%,rgba(255,255,255,.08) 25% 50%,#8a8f98 50% 100%)"></div>Stairs<span class="hcount" id="stairCount"></span></div>
-    <div class="hslot" data-i="8"><div class="dot" style="background:linear-gradient(135deg,rgba(191,230,255,.75),rgba(191,230,255,.25));border:1px solid rgba(255,255,255,.5)"></div>Glass<span class="hcount" id="glassCount"></span></div>
-    <div class="hslot" data-i="9"><div class="dot" style="background:radial-gradient(circle at 50% 40%,#ffffff,#e6e6dc)"></div>Wool<span class="hcount" id="woolBlockCount"></span></div>
+    <div class="hslot active" data-i="0"><div class="dot"></div>Grass</div>
+    <div class="hslot" data-i="1"><div class="dot"></div>Stone</div>
+    <div class="hslot" data-i="2"><div class="dot"></div>Sand</div>
+    <div class="hslot" data-i="3"><div class="dot"></div>Wood</div>
+    <div class="hslot" data-i="4"><div class="dot"></div>Brick</div>
+    <div class="hslot" data-i="5"><div class="dot"></div>Torch<span class="hcount" id="torchCount"></span></div>
+    <div class="hslot" data-i="6"><div class="dot"></div>Slab<span class="hcount" id="slabCount"></span></div>
+    <div class="hslot" data-i="7"><div class="dot"></div>Stairs<span class="hcount" id="stairCount"></span></div>
+    <div class="hslot" data-i="8"><div class="dot"></div>Glass<span class="hcount" id="glassCount"></span></div>
+    <div class="hslot" data-i="9"><div class="dot"></div>Wool<span class="hcount" id="woolBlockCount"></span></div>
     <div class="hslot" data-i="10"><img class="dot tntDot" alt="" src="assets/bombs/tnt.webp">TNT<span class="hcount" id="tntCount"></span></div>
   </div>
   <button id="tntModeBtn" style="display:none">💣 MANUAL</button>
@@ -283,24 +283,28 @@
     <button class="abtn mainAct" id="breakBtn"><span class="aIcon" id="mainActIcon">⚔</span><span class="aLabel" id="mainActLabel">ATTACK</span></button>
   </div>
 </div>
-<div id="overlay">
+<div id="overlay" class="home">
   <div id="ovContent">
-  <div id="ovTitle">ジョークラ</div>
-  <div id="ovSplash">ダイヤを掘れ！</div>
-  <div id="ovSub">VOXEL SURVIVAL</div>
-  <div id="ovInfo">広大なワールドで生き残れ<br>🌿草原 🏜砂漠 🌲森林 🪨岩山 🌋火山 ❄雪原<br>各バイオームでしか採れない固有素材を探せ！<br>⚔武器を切り替えて戦え！⚒強化台で武器をエンチャント！<br>🔥火矢・🧊氷矢で敵を燃やし、凍らせろ！<br>🌦天気が戦況を左右する！⛈雷雨の落雷に注意！<br>💀WAVE5・10・15でボス出現！<br>💎WAVE20 キングダイヤモンドドラゴンを倒してゲームクリア！<br>♾クリア後はエンドレスモードで無限WAVEに挑戦！<br>🐷豚・🐑羊・🐔鶏を育てて🥩🧶🥚をゲット！🌾畑で小麦も育てよう！<br>🐺オオカミを肉で手なずけて相棒に！🐴ウマに乗って世界を駆けろ！</div>
-  <button id="ovBtn" class="mc-btn">NEW GAME</button>
-  <button id="modeBtn" class="mc-btn secondary">🎮 MODE: ⚔ SURVIVAL</button>
-  <button id="helpBtn" class="mc-btn secondary">HOW TO PLAY</button>
-  <button id="settingsBtn" class="mc-btn secondary">SETTINGS</button>
-  <button id="codexBtn" class="mc-btn secondary">📖 ガイド</button>
-  <button id="achievementsBtn" class="mc-btn secondary">ACHIEVEMENTS</button>
-  <button id="saveSlotsBtn" class="mc-btn secondary">SAVE SLOTS</button>
+    <div id="ovTitle">ジョークラ</div>
+    <div id="ovSub">VOXEL SURVIVAL</div>
+    <div id="ovSplash"></div>
+    <div id="ovInfo"></div>
+    <div class="titleActions">
+      <button id="contBtn" class="mc-btn disabled">つづきから</button>
+      <button id="ovBtn" class="mc-btn">新しくはじめる</button>
+      <button id="modeBtn" class="mc-btn" title="ゲームモードを切り替える">サバイバル</button>
+    </div>
   <button id="contDeathBtn" class="mc-btn" style="display:none;background:linear-gradient(to bottom,#6b8b5b 0%,#4a6a3a 100%)">コンティニュー<br><span style="font-size:.75em;opacity:.8">HP全回復 / スコア半減</span></button>
   <button id="endlessBtn" class="mc-btn" style="display:none;background:linear-gradient(to bottom,#7a5bd6 0%,#4a2a9a 100%)">♾ エンドレスモード<br><span style="font-size:.75em;opacity:.8">WAVE21から無限WAVEに挑戦</span></button>
-  <button id="contBtn" class="mc-btn">セーブスロット</button>
-  <div id="saveInfo">セーブデータ確認中...</div>
-  <div id="rankInfo"></div>
+    <div class="titleTools">
+    <button id="saveSlotsBtn" class="mc-btn secondary"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M2 4h5v2h12v12H2z M5 9v6h11V9z"/></svg>セーブデータ</button>
+    <button id="settingsBtn" class="mc-btn secondary"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M2 5h4V3h3v2h9v2H9v2H6V7H2zm0 8h9v-2h3v2h4v2h-4v2h-3v-2H2z"/></svg>設定</button>
+    <button id="helpBtn" class="mc-btn secondary"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M4 2h12v2h2v6h-3v2h-3v2H9v-4h3V8h3V5H5v3H2V4h2zm5 14h3v3H9z"/></svg>遊び方</button>
+    <button id="codexBtn" class="mc-btn secondary"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M1 3h6v1h2v13H7v-1H1zm10 1h2V3h6v13h-6v1h-2z"/></svg>冒険ガイド</button>
+    <button id="achievementsBtn" class="mc-btn secondary"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h10v2h4v6h-3v2h-3v2h-2v2h4v2H5v-2h4v-2H7v-2H4v-2H1V4h4zm0 4H3v2h2zm10 0v2h2V6z"/></svg>実績</button>
+    </div>
+    <div id="saveInfo" aria-live="polite">セーブデータ確認中…</div>
+    <div id="rankInfo"></div>
   </div>
 </div>
 <div id="helpPanel" class="menuPanel">
@@ -328,8 +332,9 @@
       <b>PC</b>: WASD移動 / マウス視点 / 左クリック攻撃 / 右クリック設置 / E武器切替 / Cクラフト / F5セーブ。<br>
       <b>スマホ</b>: 左スティック移動 / 右スワイプ視点 / ATTACK攻撃 / PLACE長押しで家具・宝箱操作。<br>
       <b>🐞 COMMAND</b>: ゲーム中にポーズして「🐞 COMMAND」を開くと、アイテム付与・無敵・時間/天候変更・敵召喚・テレポートなどをボタンで実行できる（マイクラのコマンド相当）。使ったランはランキングに記録されない。<br>
-      <b>クリエイティブ</b>: タイトルの MODE で切替。無敵・ブロック無限・即時破壊・敵なしで自由に建築。飛行はPC: Space2回押し(Space上昇/Shift下降)、スマホ: FLYボタン(JUMP上昇/⬇下降)。
+      <b>クリエイティブ</b>: タイトルのモードボタンで切替。無敵・ブロック無限・即時破壊・敵なしで自由に建築。飛行はPC: Space2回押し(Space上昇/Shift下降)、スマホ: FLYボタン(JUMP上昇/⬇下降)。
     </div>
+    <details class="fieldTips"><summary>冒険のヒント</summary><div class="menuText">広大なワールドで生き残れ<br>🌿草原 🏜砂漠 🌲森林 🪨岩山 🌋火山 ❄雪原<br>各バイオームでしか採れない固有素材を探せ！<br>⚔武器を切り替えて戦え！⚒強化台で武器をエンチャント！<br>🔥火矢・🧊氷矢で敵を燃やし、凍らせろ！<br>🌦天気が戦況を左右する！⛈雷雨の落雷に注意！<br>💀WAVE5・10・15でボス出現！<br>💎WAVE20 キングダイヤモンドドラゴンを倒してゲームクリア！<br>♾クリア後はエンドレスモードで無限WAVEに挑戦！<br>🐷豚・🐑羊・🐔鶏を育てて🥩🧶🥚をゲット！🌾畑で小麦も育てよう！<br>🐺オオカミを肉で手なずけて相棒に！🐴ウマに乗って世界を駆けろ！</div></details>
     <button class="pmBtn menuClose" id="helpCloseBtn">OK</button>
   </div>
 </div>
@@ -455,7 +460,7 @@
 // グローバルスコープを共有し、下記の順序で実行される必要がある（元は単一の
 // boot() 関数だった）。THREE の読み込み完了後に順序を保って読み込む。
 (function(){
-  var V='bombs-1';
+  var V='valley-1';
   // structures_*.js は world.js（地形・チャンク基盤）に依存し、
   // structures_registry.js は全 generateXxx を読み込み時に参照するため最後に置く。
   // dimensions/end_zone/end_zone_structures はその後: world.js のチャンク基盤と
@@ -469,7 +474,7 @@
              'structures_underground_city','structures_sky_city','structures_sunken_city',
              'structures_walking_fortress','structures_procedural_dungeon','structures_registry',
              'dimensions','end_zone','end_zone_structures',
-             'voxel_art','enemy_models','weapon_models','animal_models','village_models','bomb_models',
+             'voxel_art','enemy_models','weapon_models','animal_models','village_models','bomb_models','loot_art',
              'sky','combat','entities','humanoids','explosives','aerial_bomb','tsar_bomba','tsar_sequence','longinus','longinus_sequence','railgun','railgun_sequence','destabilization','colossus','world_eater','hud','region_editor','input','main','cheats','mobileui'];
   function fail(){var t=document.getElementById('ovTitle');if(t)t.textContent='読込失敗';}
   function loadParts(){

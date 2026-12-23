@@ -232,7 +232,9 @@ const ExplosionSystem={
     let planBudget=ExplosionConfig.planBudget,destroyBudget=ExplosionConfig.destroyBudget;const prevDefer=_deferDirty;_deferDirty=true;
     for(let ti=0;ti<this.tasks.length;ti++){const t=this.tasks[ti];while(t.scan<t.total&&planBudget-->0)this._scanOne(t);if(t.scan>=t.total)while(t.destroy<t.blocks.length&&destroyBudget-->0)this._destroyOne(t);if(planBudget<=0&&destroyBudget<=0)break;}
     _deferDirty=prevDefer;if(!prevDefer)flushDirtyChunks();
-    for(let i=this.tasks.length-1;i>=0;i--){const t=this.tasks[i];if(t.scan<t.total||t.destroy<t.blocks.length)continue;for(const d of t.drops){const mat=new THREE.MeshBasicMaterial({color:BLOCK_COLORS[d.ti]||0xffffff,transparent:true,opacity:.9}),mesh=new THREE.Mesh(itemGeo,mat),info={type:'mat',key:d.mat,value:1,name:MATERIAL_LABELS[d.mat]||d.mat.toUpperCase()};mesh.position.set(d.x,d.y,d.z);scene.add(mesh);items.push({mesh,mat,info,x:d.x,y:d.y,z:d.z,time:0});}this.lastPlanned=t.blocks.length;this.lastChunks=t.chunks;this.tasks.splice(i,1);}
+    for(let i=this.tasks.length-1;i>=0;i--){const t=this.tasks[i];if(t.scan<t.total||t.destroy<t.blocks.length)continue;for(const d of t.drops){
+      spawnLoot({type:'mat',key:d.mat,value:1,name:MATERIAL_LABELS[d.mat]||d.mat.toUpperCase()},d.x,d.y,d.z);
+    }this.lastPlanned=t.blocks.length;this.lastChunks=t.chunks;this.tasks.splice(i,1);}
     this.lastMs=performance.now()-started;
   },reset(){this.queue.length=0;this.tasks.length=0;this.lastPlanned=0;this.lastChunks.clear();}
 };
