@@ -1145,19 +1145,8 @@ function generateUnderChunk(cx,cy,cz){
 // ─── UNDERGROUND ROOMS ───
 let underTreasures={},openedTreasureKeys=new Set();
 function _makeTreasureMesh(type){
-  const root=new THREE.Object3D();
-  // type 1=古い宝箱(茶) / 2=地下祭壇(青) / 3=地上構造物(金)
-  const bodyCol=type===2?0x1a3a50:type===3?0x6a4a12:0x4a2c0a;
-  const lidCol=type===2?0x0088cc:type===3?0xcaa032:0x7a4a10;
-  const emCol=type===2?0x005588:type===3?0x6a5010:0;
-  const emI=type===2?.5:type===3?.45:0;
-  const bMat=new THREE.MeshStandardMaterial({color:bodyCol,roughness:.7,metalness:type===3?.3:0});
-  const lMat=new THREE.MeshStandardMaterial({color:lidCol,roughness:.5,metalness:type===3?.4:0,emissive:emCol,emissiveIntensity:emI});
-  const lockMat=new THREE.MeshStandardMaterial({color:0xddcc44,roughness:.4,metalness:.6});
-  const body=new THREE.Mesh(new THREE.BoxGeometry(.78,.5,.58),bMat);body.position.y=.25;
-  const lid=new THREE.Mesh(new THREE.BoxGeometry(.78,.18,.58),lMat);lid.position.y=.59;
-  const lock=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.07),lockMat);lock.position.set(0,.55,.31);
-  root.add(body,lid,lock);markShadowCaster(root);return root;
+  const root=VillageArt.prop('chest',type);
+  markShadowCaster(root);return root;
 }
 function _spawnRoomContent(cx,cy,cz,meshes){
   const ox=cx*CHUNK,oy=cy*CHUNK_Y,oz=cz*CHUNK;
