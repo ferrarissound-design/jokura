@@ -26,7 +26,7 @@ function _cheatSpawnEnemy(etIdx,yoff){
   const built=et.builder(mat);
   built.root.position.set(sx,h+(yoff!=null?yoff:1.85),sz);markShadowCaster(built.root);scene.add(built.root);
   const mhp=et.hp+Math.floor(gs.wave*.7);
-  enemies.push({root:built.root,body:built.body,head:built.head,hpBar:built.hpBar,hp:mhp,maxHp:mhp,type:et,velY:0,onGround:false,atkCd:0,stuckT:0,lastX:sx,lastZ:sz,flashMeshes:[built.body,built.head],dead:false,breakCd:0,lWing:built.lWing,rWing:built.rWing});
+  enemies.push({...built,hp:mhp,maxHp:mhp,type:et,velY:0,onGround:false,atkCd:0,stuckT:0,lastX:sx,lastZ:sz,flashMeshes:[built.body,built.head],dead:false,breakCd:0});
 }
 
 // セクション定義: [ラベル, 実行関数]。実行後は共通で HUD 更新＋markCheat＋パネル再描画。

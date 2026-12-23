@@ -107,6 +107,41 @@ function _colossusBuild(){
   root.add(armL.group,armR.group);
   _colossusArmL=armL;_colossusArmR=armR;
 
+  // 装飾は破壊対象の子にまとめ、胸板の開放・腕の落下・頭部の破損に追従させる。
+  const armor=0x42355a,edge=0xa87b58,obsidian=0x1d172c;
+  function relief(parent,draw){
+    const mesh=EnemyArt.paint(parent,draw);
+    mesh.material.fog=false;
+    mesh.frustumCulled=false;
+  }
+  relief(jaw,b=>{
+    for(let j=-3;j<=3;j++)b(0xc3a17a,j*1.7,1,8,1.35,j%2?3:4,1.5);
+    for(const side of [-1,1]){
+      b(obsidian,4*side,9.9,7.18,5.6,5.3,.78,.15*side);
+      b(edge,4*side,13.2,7.8,9,1.35,2,.24*side);
+      b(armor,8*side,15,-1,5,10,7,-.47*side);
+      b(edge,11*side,20,-1,3,6,4,-.28*side);
+    }
+    b(obsidian,0,6.1,7.8,2.2,2.8,1);
+    b(edge,0,16,7.5,4.3,4.3,1.9,.785);
+    b(armor,0,16,8.7,3.1,3.1,1.2,.785);
+  });
+  for(const side of [-1,1]){
+    relief(side<0?plateL:plateR,(b,l)=>{
+      for(let j=0;j<5;j++){
+        b(armor,0,9-j*4.4,1.7,11-j*.55,3.4,2.6,side*.23);
+        b(edge,0,10-j*4.4,3.1,10-j*.55,.46,.7,side*.23);
+        l(0x692cca,-side*3,9-j*4.4,3.4,.9,.9,.64,.785);
+      }
+    });
+    relief((side<0?armL:armR).shell[0],b=>{
+      b(armor,0,7,0,11,10,12);
+      b(edge,0,4,0,11.6,1,12.5);
+      for(let j=0;j<3;j++)b(obsidian,side*(j*3-2),13,0,2.3,6+j*2,4,-side*.28);
+      for(let j=0;j<3;j++)b(armor,0,-14-j*4,0,8,3.3,9);
+    });
+  }
+
   _colossusRoot=root;
 }
 function _colossusPartCenter(name){
@@ -521,6 +556,7 @@ function colossusApplyErosion(t){
   if(_colossusHead){meshes.push(_colossusHead.shell);for(const f of _colossusHead.fragments)meshes.push(f);}
   if(_colossusArmL)for(const m of _colossusArmL.shell)meshes.push(m);
   if(_colossusArmR)for(const m of _colossusArmR.shell)meshes.push(m);
+  for(const parent of meshes.slice())for(const ch of parent.children)if(ch.isMesh)meshes.push(ch);
   for(const m of meshes){
     if(!m||!m.material)continue;
     if(!m.material.transparent)m.material.transparent=true;

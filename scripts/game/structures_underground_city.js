@@ -851,7 +851,7 @@ function _sucSpawnKing(){
       color:0x3b3050,emissive:0x7744dd,emissiveIntensity:.4});
     const sc=2.0;
     const mat=makeMat(et.color,et.emissive,et.emissiveIntensity,.6);
-    const built=et.builder(mat);
+    const built=EnemyArt.guardian(mat,'king');
     // スケール補正: 物理の足元（原点-0.85）に見た目の足元を合わせる
     for(const ch of built.root.children)ch.position.y+=0.85*(sc-1)/sc;
     built.root.scale.setScalar(sc);
@@ -859,7 +859,7 @@ function _sucSpawnKing(){
     built.root.position.set(bx+.5,C.floorY+2.85,bz+.5);
     if(typeof markShadowCaster==='function')markShadowCaster(built.root);
     scene.add(built.root);
-    const e={root:built.root,body:built.body,head:built.head,hpBar:built.hpBar,hp:130,maxHp:130,type:et,velY:0,onGround:false,atkCd:0,stuckT:0,lastX:bx+.5,lastZ:bz+.5,flashMeshes:[built.body,built.head],dead:false,breakCd:0,lWing:built.lWing,rWing:built.rWing,noDespawn:true};
+    const e={...built,hp:130,maxHp:130,type:et,velY:0,onGround:false,atkCd:0,stuckT:0,lastX:bx+.5,lastZ:bz+.5,flashMeshes:[built.body,built.head],dead:false,breakCd:0,noDespawn:true};
     enemies.push(e);
     C.bossRef=e;
     if(typeof sfxBossAppear==='function')sfxBossAppear();

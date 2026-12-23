@@ -462,7 +462,7 @@ function _ftvSpawnFrozenEnemy(plan,wx,wy,wz,idx,face,pose){
     if(typeof markShadowCaster==='function')markShadowCaster(built.root);
     scene.add(built.root);
     const wv=(typeof gs!=='undefined'&&gs.wave)||0,mhp=et.hp+Math.floor(wv*.7);
-    const e={root:built.root,body:built.body,head:built.head,hpBar:built.hpBar,hp:mhp,maxHp:mhp,type:et,velY:0,onGround:true,atkCd:0,stuckT:0,lastX:wx+.5,lastZ:wz+.5,flashMeshes:[built.body,built.head],dead:false,breakCd:0,lWing:built.lWing,rWing:built.rWing,frozen:true};
+    const e={...built,hp:mhp,maxHp:mhp,type:et,velY:0,onGround:true,atkCd:0,stuckT:0,lastX:wx+.5,lastZ:wz+.5,flashMeshes:[built.body,built.head],dead:false,breakCd:0,frozen:true};
     enemies.push(e);
     plan.frozenEnemies.push(e);
     return e;
