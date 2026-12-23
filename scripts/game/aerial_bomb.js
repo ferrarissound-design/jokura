@@ -57,24 +57,10 @@ const CrustBombConfig={
   shakeChain:0.28,      // 連鎖爆発ごとのカメラシェイク強度
 };
 
-// ── 落下エンティティの見た目（1度だけ生成、以降クローン） ──
-const _crustBombGeo=new THREE.BoxGeometry(0.9,1.15,0.9);
-const _crustBombMat=new THREE.MeshStandardMaterial({color:0x2a1a1a,roughness:.55,metalness:.5,emissive:0x330000,emissiveIntensity:.4});
-const _crustBombStripeMat=new THREE.MeshBasicMaterial({color:0xff5a1e});
-const _crustBombFinMat=new THREE.MeshStandardMaterial({color:0x14100f,roughness:.7,metalness:.3});
-const _crustBombCoreMat=new THREE.MeshBasicMaterial({color:0xffcc44,transparent:true,opacity:.9});
 function _makeCrustBombMesh(){
-  const root=new THREE.Object3D();
-  const body=new THREE.Mesh(_crustBombGeo,_crustBombMat.clone());
-  const stripe=new THREE.Mesh(new THREE.BoxGeometry(0.94,0.16,0.94),_crustBombStripeMat.clone());stripe.position.y=0.16;
-  const stripe2=new THREE.Mesh(new THREE.BoxGeometry(0.94,0.12,0.94),_crustBombStripeMat.clone());stripe2.position.y=-0.22;
-  const core=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3),_crustBombCoreMat.clone());core.position.y=-0.62;
-  // 尾翼（落下感）
-  const fins=[];
-  for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.5,0.5),_crustBombFinMat.clone());const a=i*Math.PI/2;f.position.set(Math.cos(a)*0.5,0.5,Math.sin(a)*0.5);f.rotation.y=-a;fins.push(f);}
-  root.add(body,stripe,stripe2,core,...fins);
-  markShadowCaster(root);
-  return{root,core};
+  const built=BombArt.crust();
+  markShadowCaster(built.root);
+  return built;
 }
 
 // 着弾予測リング（真下の地表に投影する軽い視覚補助）
@@ -214,17 +200,18 @@ function _detonateCrustBomb(ix,iy,iz){
   playTone(42,.7,vol,'sine');playTone(90,.4,vol*.7,'square');playTone(150,.25,vol*.5,'sawtooth');
   showAlert('🌋 地殻貫通爆弾 着弾！');
 }
-// 着弾時の閃光ドーム＋黒煙（軽量: 数個のメッシュを寿命付きで出す）
+// 着弾時の火柱と衝撃波
+const _crustRingGeo=new THREE.TorusGeometry(1,.065,6,26);
 const _crustFxList=[];
 function _crustSurfaceFlash(x,y,z){
   const d=Math.hypot(P.x-x,P.y+1-y,P.z-z);if(d>140)return;
   const near=d<60;
   spawnParticles(x,y+.5,z,0xffffff,near?12:4);spawnParticles(x,y+.3,z,0x1c1512,near?10:3);spawnParticles(x,y,z,0xff5a1e,near?10:3);
   if(settings.tntEffectQuality==='low')return;
-  const flashMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false});
-  const flash=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),flashMat);flash.position.set(x,y+.4,z);scene.add(flash);
-  const ringMat=new THREE.MeshBasicMaterial({color:0xffce8a,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false});
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.14,6,26),ringMat);ring.rotation.x=Math.PI/2;ring.position.set(x,y+.3,z);scene.add(ring);
+  const flash=BlastArt.mesh('plume'),flashMat=flash.material;
+  flash.position.set(x,y+.4,z);scene.add(flash);
+  const ringMat=new THREE.MeshBasicMaterial({color:0xffce8a,transparent:true,opacity:.85,depthWrite:false});
+  const ring=new THREE.Mesh(_crustRingGeo,ringMat);ring.rotation.x=Math.PI/2;ring.position.set(x,y+.3,z);scene.add(ring);
   let light=null;if(!isTouch){light=new THREE.PointLight(0xffb060,4,40);light.position.set(x,y+2,z);scene.add(light);}
   _crustFxList.push({flash,flashMat,ring,ringMat,light,t:0,life:1.1,radius:CrustBombConfig.surfaceRadius});
 }
@@ -258,7 +245,7 @@ function updateCrustBombBtn(){
   const has=isCreative()||inv.crustBomb>0;
   const show=!isDesktop&&gs.running&&P.flying&&has;
   btn.style.display=show?'':'none';
-  if(show){const n=isCreative()?'∞':inv.crustBomb;btn.innerHTML='<span class="aIcon">🌋</span><span class="aLabel">BOMB '+n+'</span>';}
+  if(show){const n=isCreative()?'∞':inv.crustBomb;btn.querySelector('.aLabel').textContent='BOMB '+n;}
 }
 
 // ─── リセット ───
