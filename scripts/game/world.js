@@ -18,7 +18,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=.89;
 let SHADOWS_ON=false;
 // 近景はくっきり残し、中景から地平線色に滑らかに溶かす。
-const FOG_START_MULTIPLIER=.16;
+const FOG_START_MULTIPLIER=.30;
 const FOG_END_MULTIPLIER=.98;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b0f17,20,60);
 const camera=new THREE.PerspectiveCamera(72,1,.05,130);
@@ -538,10 +538,12 @@ function smat(map,extra){
   return mat;
 }
 const meadowMaterial=makeMeadowMaterial();
+// 草の側面・見本と、地表のバイオーム補間で同じ基準色を使う。
+const PLAINS_GRASS_COLOR=0x589835,FOREST_GRASS_COLOR=0x288748;
 const _T={
   glass:glassTex(),torch:torchTex(false),flame:torchTex(true),
-  grassTop:naturalTex(0x74a349,11,.11,7), grassSide:grassSideTex(0x74a349,0x905e43,12), dirt:naturalTex(0x905e43,13,.13,10),
-  forestTop:naturalTex(0x459559,14,.11,8), forestSide:grassSideTex(0x459559,0x58462c,15),
+  grassTop:naturalTex(PLAINS_GRASS_COLOR,11,.11,7), grassSide:grassSideTex(PLAINS_GRASS_COLOR,0x905e43,12), dirt:naturalTex(0x905e43,13,.13,10),
+  forestTop:naturalTex(FOREST_GRASS_COLOR,14,.11,8), forestSide:grassSideTex(FOREST_GRASS_COLOR,0x58462c,15),
   // neutral (near-white) grass-top used in-world: the actual green comes from
   // the per-column biome tint baked into vertex color, so it can blend
   grassTopNeutral:naturalTex(0xffffff,1101,.1,7),
@@ -723,7 +725,7 @@ function updateBiomeAtmosphere(biome){
 // and get their green from this per-column tint instead, so the color fades
 // smoothly across a biome border rather than snapping at the tile edge.
 function _linearGrassTint(hex){const c=new THREE.Color(hex).convertSRGBToLinear();return[c.r,c.g,c.b];}
-const PLAINS_GRASS_RGB=_linearGrassTint(0x74a349),FOREST_GRASS_RGB=_linearGrassTint(0x459559),SWAMP_GRASS_RGB=_linearGrassTint(0x5f7040),MUSHROOM_GRASS_RGB=_linearGrassTint(0x8a5aa0);
+const PLAINS_GRASS_RGB=_linearGrassTint(PLAINS_GRASS_COLOR),FOREST_GRASS_RGB=_linearGrassTint(FOREST_GRASS_COLOR),SWAMP_GRASS_RGB=_linearGrassTint(0x5f7040),MUSHROOM_GRASS_RGB=_linearGrassTint(0x8a5aa0);
 function computeGrassTint(wx,wz,biomeAt){
   biomeAt=biomeAt||getBiome;
   let r=0,g=0,b=0,n=0;
