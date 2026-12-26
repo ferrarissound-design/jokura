@@ -17,7 +17,7 @@ function updateLandscape(now){
   const light=outside?sun.intensity:0;
   waterSky.uWaterSun.value.copy(sun.color).multiplyScalar(light);
   const dusk=1-THREE.MathUtils.smoothstep(landscapeLight.value.y,.1,.64);
-  sunScatter.value.set(.13+.86*dusk,.11+.24*dusk,.075+.09*dusk).multiplyScalar(light);
+  sunScatter.value.set(.095+.86*dusk,.08+.24*dusk,.055+.09*dusk).multiplyScalar(light);
 }
 
 // 低い太陽を向いた時の光の散乱。頂点単位で距離と方向から近似する。
@@ -114,9 +114,9 @@ function compileWater(sh){
       float foam=smoothstep(.77,.96,vBank.y+.055*(a+c));
       float detail=1.-smoothstep(12.,41.,length(cameraPosition-vLake));
       float stripe=smoothstep(1.72,1.99,b+c)*detail;
-      vec3 lake=gl_FragColor.rgb*vec3(.26,.87,1.02);
-      lake+=uWaterHorizon*vec3(.0,.083,.072)*(1.+vBank.y+.18*a*detail);
-      lake=mix(lake,uWaterHorizon*vec3(.46,.82,1.),.035+.66*fresnel);
+      vec3 lake=gl_FragColor.rgb*vec3(.18,.77,1.06);
+      lake+=uWaterHorizon*vec3(.0,.076,.084)*(1.+vBank.y+.18*a*detail);
+      lake=mix(lake,uWaterHorizon*vec3(.36,.77,1.),.025+.60*fresnel);
       lake+=uWaterSun*(pow(glitter,32.)*.24+pow(glitter,340.)*3.6*detail);
       lake+=uWaterHorizon*(.55*foam+.19*stripe);
       gl_FragColor=vec4(lake,clamp(.73+.23*fresnel+.14*foam+.2*stripe,.73,.98));
@@ -141,22 +141,22 @@ function makeMeadowMaterial(){
       // 樹冠の縁。根元を濃色に、葉先に黄緑の光を置く。
       for(let j=0;j<22;j++){
         const u=r()*16|0,v=4+(r()*12|0);
-        rect('#277449',u,v,4,3);
-        rect('#539644',u-1,v-1,4,2);
-        rect('#94c84c',u,v-1,2,1);
+        rect('#156b42',u,v,4,3);
+        rect('#389132',u-1,v-1,4,2);
+        rect('#7fc837',u,v-1,2,1);
       }
     }else{
       for(let j=0;j<11;j++){
         const u=2+(r()*12|0),h=3+Math.floor(r()*(tile<3?11:5)),d=u<8?-1:1;
-        rect('#467330',u,16-h,1,h);
-        rect(j%2?'#9ac443':'#79ac37',u+d,15-h,1,Math.ceil(h*.57));
+        rect('#346923',u,16-h,1,h);
+        rect(j%2?'#8dc832':'#64a826',u+d,15-h,1,Math.ceil(h*.57));
         rect(tile===2?'#ffdd73':'#bee857',u+2*d,14-h,1,2);
       }
       if(tile>=3){
         const petals=['#fffdeb','#ff543c','#ffbe12','#bc8bff'][tile-3];
         for(const [u,v] of [[5,7],[10,3],[12,9]]){
-          rect('#51812d',u,v,1,16-v);
-          rect('#87bc38',u-2,v+3,2,1);
+          rect('#39791e',u,v,1,16-v);
+          rect('#73b92c',u-2,v+3,2,1);
           rect(petals,u-2,v-1,5,3);
           rect(petals,u-1,v-2,3,5);
           rect('#fffde5',u-1,v-2,2);
@@ -222,13 +222,13 @@ function emitMeadow(buckets,x,y,z,leaf){
 // 16px のタイルを手続き的に描く。縁を跨いだ模様を反対側へ折り返す。
 function canopyTex(){
   const [c,x]=_texCtx(),r=_rng(127);
-  x.fillStyle='#245e3a';x.fillRect(0,0,16,16);
+  x.fillStyle='#125334';x.fillRect(0,0,16,16);
   for(let i=0;i<54;i++){
     const u=r()*16|0,v=r()*16|0,lit=r()>.54;
     for(const px of [u,u-16])for(const py of [v,v-16]){
-      x.fillStyle='#205336';x.fillRect(px,py+1,3,2);
-      x.fillStyle=lit?'#619942':'#39814b';x.fillRect(px,py,3,2);
-      x.fillStyle=lit?'#78b549':'#589947';x.fillRect(px+1,py,2,1);
+      x.fillStyle='#134831';x.fillRect(px,py+1,3,2);
+      x.fillStyle=lit?'#4f932d':'#247c40';x.fillRect(px,py,3,2);
+      x.fillStyle=lit?'#69b537':'#409539';x.fillRect(px+1,py,2,1);
     }
   }
   return _mkTex(c);

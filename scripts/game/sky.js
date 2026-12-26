@@ -80,16 +80,16 @@ const _SKY_KEYS = [
   {h:6.75, zen:0x285c9e, mid:0x79b6d8, hor:0xffd2ad, glow:0xff9b73, haze:0xffcbb0, sun:0xffbc8c, fog:0xe7b79c,
    sunC:0xffc7a0, sunI:0.55, hemC:0xbcc9e2, hemI:0.55, night:0.18, star:0.05, milky:0.0, cloudT:0xffe0bd, cloudOp:0.6},
   // 朝 (8:45)
-  {h:8.75, zen:0x1550ae, mid:0x41b3f6, hor:0xdff8ff, glow:0xf0ffff, haze:0xdff6ff, sun:0xfff1d6, fog:0xd8f0ff,
-   sunC:0xffe6bb, sunI:0.9,  hemC:0xcfe6ff, hemI:0.85, night:0.0, star:0.0, milky:0.0, cloudT:0xffffff, cloudOp:0.6},
+  {h:8.75, zen:0x12489f, mid:0x239eef, hor:0xa4e0ff, glow:0xf0ffff, haze:0xa8e0ff, sun:0xfff1d6, fog:0x9cdaef,
+   sunC:0xffe6bb, sunI:0.9,  hemC:0xcfe6ff, hemI:0.70, night:0.0, star:0.0, milky:0.0, cloudT:0xffffff, cloudOp:0.6},
   // 昼 (12:45) — 天頂は濃く鮮やかな青、地平線だけ白みのある水色（白霞を上まで広げない）
-  {h:12.75,zen:0x174eb8, mid:0x32abf4, hor:0xcfeeff, glow:0xf5fbff, haze:0xcfeeff, sun:0xfff6e0, fog:0xcbecff,
-   sunC:0xffffff, sunI:1.0,  hemC:0xbfdcff, hemI:0.95, night:0.0, star:0.0, milky:0.0, cloudT:0xffffff, cloudOp:0.6},
+  {h:12.75,zen:0x1147ad, mid:0x149af0, hor:0x91dfff, glow:0xf5fbff, haze:0x98dcff, sun:0xfff6e0, fog:0x89cfee,
+   sunC:0xffffff, sunI:1.0,  hemC:0xbfdcff, hemI:0.74, night:0.0, star:0.0, milky:0.0, cloudT:0xffffff, cloudOp:0.6},
   // 午後 (16:00)
-  {h:16.0, zen:0x284d9b, mid:0x62ace5, hor:0xd6ecf4, glow:0xffeccb, haze:0xdcedf2, sun:0xffe6b0, fog:0xd2ebf0,
-   sunC:0xffeccb, sunI:0.9,  hemC:0xcfe0f0, hemI:0.85, night:0.0, star:0.0, milky:0.0, cloudT:0xffcf95, cloudOp:0.6},
+  {h:16.0, zen:0x204699, mid:0x439ee7, hor:0xb4e0f9, glow:0xffeccb, haze:0xb5ddf4, sun:0xffe6b0, fog:0xa8d2ed,
+   sunC:0xffeccb, sunI:0.9,  hemC:0xcfe0f0, hemI:0.70, night:0.0, star:0.0, milky:0.0, cloudT:0xffcf95, cloudOp:0.6},
   // 夕焼け (18:15)
-  {h:18.25,zen:0x372c80, mid:0xc25c9c, hor:0xff783f, glow:0xffb552, haze:0xe88f78, sun:0xffcf72, fog:0xdc7a5f,
+  {h:18.25,zen:0x372c80, mid:0xbd5196, hor:0xff702e, glow:0xffb552, haze:0xe88f78, sun:0xffcf72, fog:0xdc7a5f,
    sunC:0xff8d3b, sunI:0.85,  hemC:0x9c86c0, hemI:0.5,  night:0.25, star:0.05, milky:0.0, cloudT:0xff7647, cloudOp:0.62},
   // 薄明 (19:45)
   {h:19.75,zen:0x16264f, mid:0x4b4a7e, hor:0xb06f86, glow:0xdf896f, haze:0x6a5878, sun:0xd98a76, fog:0x39335a,
@@ -191,10 +191,10 @@ class SkySystem {
       '  float sd=max(dot(dir,uSunDir),0.0);',
       '  float twilight=(1.0-smoothstep(0.03,0.46,uSunHeight))*(1.0-uNight);',
       '  float band=exp(-h*6.0);',
-      '  vec3 col=mix(horizon,mid,smoothstep(0.0,0.32,h));',
+      '  vec3 col=mix(horizon,mid,smoothstep(0.0,0.27,h));',
       '  col=mix(col,zenith,smoothstep(0.19,0.8,h));',
       '  col=mix(col,hazeC,band*0.24);',
-      '  col=mix(col,glowC,band*(0.1+sd*sd*0.22));',
+      '  col=mix(col,glowC,band*(0.06+sd*sd*0.17));',
       '  col=mix(col,vec3(1.,.235,.10),twilight*pow(sd,3.)*exp(-h*2.4)*.88);',
       '  col+=sunTint*(.16*pow(sd,8.)+.98*pow(sd,100.))*(1.-.8*uNight);',
       // 霧の向こうに重なる稜線。地平線で霧に溶け、高所では下方に移動する。
@@ -528,7 +528,7 @@ class SkySystem {
     this.sun.intensity = Math.max(0.02, sunI*1.25);
     this.hemLight.color.copy(this.pal.hemC);
     this.hemLight.color.lerp(_SKY_FILL,.32);
-    this.hemLight.intensity = hemI*1.05+.17*this.pal.night;
+    this.hemLight.intensity = hemI*1.05+.21*this.pal.night;
 
     // バイオーム上書き（火山=赤 / 雪原=淡く冷たく）
     if(o.inVolcano){ this._volcanoOverride(); }
